@@ -173,6 +173,9 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
 .d-note { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 .status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface2); color: var(--muted); }
 .status-badge.ok { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.token-box { background: var(--surface2); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; padding: 12px; display: grid; gap: 6px; }
+.token-row { display: flex; gap: 8px; align-items: center; }
+.token-row input { flex: 1; }
 
 /* Transfer UI */
 .transfer-box { background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; }
@@ -290,7 +293,7 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     <div class="sec-head">
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
         <h2>Mod dan file baru</h2>
-        <span class="status-badge" id="drive-status">Siap</span>
+        <span class="status-badge" id="repo-status">GitHub Cloud Siap</span>
       </div>
       <div class="mod-tools">
         <div class="sub-tabs" id="mod-tabs" role="group" aria-label="Kategori mod"></div>
@@ -323,8 +326,20 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
 <!-- Modal Unggah Mod -->
 <div class="overlay" id="upload" hidden role="dialog" aria-modal="true" aria-labelledby="u-title">
   <form class="sheet" id="upload-form" novalidate>
-    <div class="sheet-head"><h2 id="u-title">Unggah mod</h2><button class="ghost" type="button" data-close>Tutup</button></div>
-    <div class="field"><label for="m-title">Judul</label><input id="m-title" maxlength="80" placeholder="Contoh: Mobil sport 2010"></div>
+    <div class="sheet-head"><h2 id="u-title">Unggah mod ke GitHub</h2><button class="ghost" type="button" data-close>Tutup</button></div>
+    
+    <div class="token-box">
+      <div class="field">
+        <label for="gh-token">Token GitHub Admin (<code>ghp_...</code>)</label>
+        <div class="token-row">
+          <input id="gh-token" type="password" placeholder="Tempel kode token ghp_... Anda di sini" autocomplete="off">
+          <button class="ghost" type="button" id="toggle-token" style="padding:8px 10px">Lihat</button>
+        </div>
+        <span class="help" id="token-help">Cukup isi sekali. Token disimpan aman di HP Anda agar hanya Anda yang bisa menerbitkan mod ke publik.</span>
+      </div>
+    </div>
+
+    <div class="field"><label for="m-title">Judul mod</label><input id="m-title" maxlength="80" placeholder="Contoh: Mobil sport 2010"></div>
     <div class="row2">
       <div class="field"><label for="m-game">Game</label><select id="m-game"></select></div>
       <div class="field"><label for="m-cat">Kategori</label>
@@ -333,9 +348,9 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     </div>
     <div class="field"><label for="m-author">Nama penulis</label><input id="m-author" maxlength="40" placeholder="Nama yang tampil di kartu"></div>
     <div class="field"><label for="m-desc">Deskripsi</label><textarea id="m-desc" rows="3" maxlength="1500" placeholder="Apa isi mod ini, cara memasang, dan syaratnya"></textarea></div>
-    <div class="field"><label for="m-preview">Gambar pratinjau</label><input id="m-preview" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><span class="help">PNG, JPG, WEBP, atau GIF.</span></div>
-    <div class="field"><label for="m-file">Berkas mod</label><input id="m-file" type="file" accept=".zip,.rar,.7z,.asi,.cs,.lua,.dff,.txd,.img,.png,.jpg,.jpeg,.gif,.webp,.mp4,.webm,.pdf,.txt,.md,.json,.csv,.ttf"><span class="help">ZIP, RAR, 7Z, ASI, CS, LUA, dan lainnya (maks. 25 MB).</span></div>
-    <div class="field"><label for="m-link">Atau tautan unduhan eksternal</label><input id="m-link" type="url" placeholder="https://drive.google.com/..."></div>
+    <div class="field"><label for="m-preview">Gambar pratinjau (opsional)</label><input id="m-preview" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><span class="help">PNG, JPG, WEBP, atau GIF (maks. 5 MB).</span></div>
+    <div class="field"><label for="m-file">Berkas mod (disimpan ke GitHub)</label><input id="m-file" type="file" accept=".zip,.rar,.7z,.asi,.cs,.lua,.dff,.txd,.img,.png,.jpg,.jpeg,.gif,.webp,.mp4,.webm,.pdf,.txt,.md,.json,.csv,.ttf"><span class="help">ZIP, RAR, 7Z, ASI, CS, LUA, dll. (maks. 25 MB).</span></div>
+    <div class="field"><label for="m-link">Atau tautan unduhan eksternal (Google Drive / MediaFire)</label><input id="m-link" type="url" placeholder="https://drive.google.com/..."></div>
 
     <!-- UI Proses Upload -->
     <div class="transfer-box" id="up-progress-box" hidden>
@@ -346,18 +361,18 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
       <div class="progress-track"><div class="progress-fill" id="up-bar"></div></div>
       <div class="transfer-meta">
         <span id="up-bytes">0 KB / 0 KB</span>
-        <span id="up-speed">Kecepatan: —</span>
+        <span id="up-speed">Status: Siap</span>
       </div>
       <div class="step-list">
         <div class="step-item" id="step-1">1. Baca Berkas</div>
-        <div class="step-item" id="step-2">2. Kirim ke Drive</div>
-        <div class="step-item" id="step-3">3. Simpan Katalog</div>
+        <div class="step-item" id="step-2">2. Unggah ke GitHub</div>
+        <div class="step-item" id="step-3">3. Terbitkan Katalog</div>
       </div>
     </div>
 
     <p class="err" id="u-msg" role="alert"></p>
     <div class="d-actions">
-      <button class="btn" id="u-submit" type="submit">Terbitkan mod</button>
+      <button class="btn" id="u-submit" type="submit">Terbitkan ke Publik</button>
       <button class="ghost" type="button" data-close>Batal</button>
     </div>
   </form>
@@ -383,13 +398,14 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
 
 <script>
 (function () {
-  // =========================================================================
-  // CUKUP TEMPEL 1 LINK WEB APP (/exec) ANDA DI SINI:
-  var GAS_URL = "";
-  // =========================================================================
+  // Konfigurasi Repository GitHub Anda
+  var GH_OWNER = "mugayatsyahddr2-boop";
+  var GH_REPO = "penyimpanan-";
+  var GH_BRANCH = "main";
+  var CATALOG_PATH = "mods.json";
 
-  var STORAGE_KEY_DLS = "modkota_dls_v3";
-  var STORAGE_KEY_LOCAL_MODS = "modkota_local_mods_v3";
+  var STORAGE_KEY_TOKEN = "modkota_gh_token_v1";
+  var STORAGE_KEY_DLS = "modkota_dls_v4";
 
   var GAMES = [
     ["Semua", null], ["GTA 6", 195], ["GTA 5", 150], ["GTA San Andreas", 28], ["GTA Vice City", 330],
@@ -437,11 +453,10 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
 
   var state = { game: "Semua", q: "", newsCat: "Semua", modCat: "Semua", sort: "new" };
   var cloudMods = [];
-  var localMods = [];
   var dlCounts = {};
   var cur = null;
   var delArm = null;
-  var activeUploadXhr = null;
+  var isUploading = false;
   var dockTimer = null;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -455,36 +470,55 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     return Math.max(1, Math.round(b / 1024)) + " KB";
   }
 
+  function utf8ToB64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function b64ToUtf8(b64) {
+    var bin = atob(b64.replace(/\s/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
   function loadLocalData() {
     try {
       dlCounts = JSON.parse(localStorage.getItem(STORAGE_KEY_DLS) || "{}") || {};
-      localMods = JSON.parse(localStorage.getItem(STORAGE_KEY_LOCAL_MODS) || "[]") || [];
-    } catch (e) {
-      dlCounts = {};
-      localMods = [];
-    }
+    } catch (e) { dlCounts = {}; }
   }
 
-  function saveLocalData() {
+  function saveLocalDls() {
+    try { localStorage.setItem(STORAGE_KEY_DLS, JSON.stringify(dlCounts)); } catch (e) {}
+  }
+
+  function getSavedToken() {
+    try { return (localStorage.getItem(STORAGE_KEY_TOKEN) || "").trim(); } catch (e) { return ""; }
+  }
+
+  function saveToken(tok) {
     try {
-      localStorage.setItem(STORAGE_KEY_DLS, JSON.stringify(dlCounts));
-      localStorage.setItem(STORAGE_KEY_LOCAL_MODS, JSON.stringify(localMods));
+      if (tok) localStorage.setItem(STORAGE_KEY_TOKEN, tok.trim());
+      else localStorage.removeItem(STORAGE_KEY_TOKEN);
     } catch (e) {}
   }
 
+  function rawFileUrl(path) {
+    return "https://raw.githubusercontent.com/" + GH_OWNER + "/" + GH_REPO + "/" + GH_BRANCH + "/" + path;
+  }
+
   function fetchCloudMods() {
-    var url = (GAS_URL || "").trim();
-    var badge = $("drive-status");
-    if (!url) {
-      badge.textContent = "Google Drive Siap";
-      badge.className = "status-badge";
-      cloudMods = [];
-      renderMods();
-      return;
-    }
-    badge.textContent = "Memuat…";
+    var badge = $("repo-status");
+    badge.textContent = "Memuat katalog…";
+    var url = rawFileUrl(CATALOG_PATH) + "?t=" + Date.now();
     fetch(url)
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (r.status === 404) return [];
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
       .then(function (data) {
         if (Array.isArray(data)) {
           cloudMods = data.map(function (item) {
@@ -494,14 +528,15 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
               dl: Number(item.dl || 0)
             });
           }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
-          badge.textContent = "Online (" + cloudMods.length + " mod)";
+          badge.textContent = "Online (" + cloudMods.length + " mod publik)";
           badge.className = "status-badge ok";
           renderMods();
         }
       })
       .catch(function () {
-        badge.textContent = "Offline";
+        badge.textContent = "GitHub Siap";
         badge.className = "status-badge";
+        renderMods();
       });
   }
 
@@ -543,7 +578,7 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   }
 
   function allMods() {
-    var arr = cloudMods.concat(localMods).concat(DEMO_MODS);
+    var arr = cloudMods.concat(DEMO_MODS);
     arr.forEach(function (m) {
       m.total = (m.dl || 0) + (dlCounts[m.id] || 0);
       if (!m.d && m.ts) m.d = fmtDate(m.ts);
@@ -556,13 +591,13 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   }
 
   function thumbInner(m) {
-    var imgSrc = m.previewUrl || m.previewData || "";
+    var imgSrc = m.previewUrl || "";
     return (imgSrc ? '<img class="pv" src="' + esc(imgSrc) + '" alt="" loading="lazy">' : "") + '<span class="tag">' + esc(m.g) + "</span>";
   }
 
   function modCard(m) {
-    var hasImg = !!(m.previewUrl || m.previewData);
-    var badge = m.cloud ? '<span class="pill cloud">Drive</span>' : (m.demo ? '<span class="pill">Contoh</span>' : '<span class="pill">Lokal</span>');
+    var hasImg = !!m.previewUrl;
+    var badge = m.cloud ? '<span class="pill cloud">Publik</span>' : '<span class="pill">Contoh</span>';
     return '<article class="card mod"><div class="thumb' + (hasImg ? " has-img" : "") + '" style="--h:' + hue(m.g) + '" data-open="' + esc(m.id) + '">' + thumbInner(m) +
       '</div><div class="body"><span class="cat">' + esc(m.c) + '</span><h3><a href="#" data-open="' + esc(m.id) + '">' + esc(m.t) + '</a></h3><div class="meta"><span>' + esc(m.a) + "</span><span>" + esc(m.d || "Baru") + "</span>" +
       badge + '</div><div class="mod-foot"><span>' + fmt(m.total) + " unduhan</span>" + dlControl(m, "dl") + "</div></div></article>";
@@ -576,13 +611,13 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     var list = all.filter(function (m) { return match(m) && (state.modCat === "Semua" || m.c === state.modCat); });
     if (state.sort === "pop") list.sort(function (a, b) { return b.total - a.total; });
     $("mods").innerHTML = list.length ? list.map(modCard).join("") : '<div class="empty" style="grid-column:1/-1">Tidak ada mod yang cocok dengan filter ini.</div>';
-    $("stat-files").textContent = fmt(12480 + cloudMods.length + localMods.length);
+    $("stat-files").textContent = fmt(12480 + cloudMods.length);
   }
 
   function renderAll() { renderGames(); renderNews(); renderGuides(); renderMods(); }
 
   var tt;
-  function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 3200); }
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 3500); }
 
   /* ---- UI Progress Dock & Upload Stepper ---- */
   function showDock(typeLabel, title) {
@@ -616,9 +651,7 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     }
   }
 
-  $("dock-close").addEventListener("click", function () {
-    $("transfer-dock").hidden = true;
-  });
+  $("dock-close").addEventListener("click", function () { $("transfer-dock").hidden = true; });
 
   function setUploadStep(stepNum, label, pct, bytesText, speedText, stateMode) {
     var box = $("up-progress-box");
@@ -651,11 +684,7 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   function findMod(id) { return allMods().filter(function (m) { return m.id === id; })[0]; }
   function show(id) { closeOverlays(); $(id).hidden = false; document.body.style.overflow = "hidden"; }
   function closeOverlays() {
-    if (activeUploadXhr) {
-      activeUploadXhr.abort();
-      activeUploadXhr = null;
-      toast("Unggahan dibatalkan.");
-    }
+    if (isUploading) return;
     $("detail").hidden = true;
     $("upload").hidden = true;
     document.body.style.overflow = "";
@@ -664,22 +693,35 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     resetUploadProgressUI();
   }
 
+  $("toggle-token").addEventListener("click", function () {
+    var inp = $("gh-token");
+    var isPass = inp.type === "password";
+    inp.type = isPass ? "text" : "password";
+    this.textContent = isPass ? "Sembunyi" : "Lihat";
+  });
+
   function openUpload() {
     $("u-msg").textContent = "";
     resetUploadProgressUI();
+    var savedTok = getSavedToken();
+    $("gh-token").value = savedTok;
+    if (savedTok) {
+      $("token-help").textContent = "Token tersimpan otomatis di HP Anda. Siap mengunggah ke GitHub.";
+    }
     var sel = $("m-game");
     if (!sel.options.length) GAMES.forEach(function (g) { if (g[1] !== null) sel.add(new Option(g[0], g[0])); });
     show("upload");
-    $("m-title").focus();
+    if (!savedTok) $("gh-token").focus();
+    else $("m-title").focus();
   }
 
   function openDetail(id) {
     var m = findMod(id); if (!m) return;
     cur = id; delArm = null;
-    var hasImg = !!(m.previewUrl || m.previewData);
+    var hasImg = !!m.previewUrl;
     var host = ""; try { host = m.link ? new URL(m.link).hostname : ""; } catch (e) {}
-    var parts = [m.g, m.c, "oleh " + m.a, m.d];
-    var canDel = !m.demo && !m.cloud;
+    var parts = [m.g, m.c, "oleh " + m.a, m.d, m.fileSize ? m.fileSize : ""];
+    var canDel = !!m.cloud && !!getSavedToken();
     $("detail-body").innerHTML =
       '<div class="thumb' + (hasImg ? " has-img" : "") + '" style="--h:' + hue(m.g) + '">' + thumbInner(m) + "</div>" +
       '<h2 class="d-title">' + esc(m.t) + "</h2>" +
@@ -687,27 +729,19 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
       '<p class="d-desc">' + esc(m.desc || "Tidak ada deskripsi.") + "</p>" +
       (host ? '<p class="d-note">Berkas dihosting di ' + esc(host) + ".</p>" : "") +
       '<div class="d-actions">' + dlControl(m, "btn") +
-      (canDel ? '<button class="ghost" type="button" data-del="' + esc(m.id) + '">Hapus</button>' : "") +
+      (canDel ? '<button class="ghost" type="button" data-del="' + esc(m.id) + '">Hapus dari GitHub</button>' : "") +
       '<button class="ghost" type="button" data-close>Tutup</button><span class="d-count">' + fmt(m.total) + " unduhan</span></div>";
     show("detail");
   }
 
   function recordDl(id) {
     dlCounts[id] = (dlCounts[id] || 0) + 1;
-    saveLocalData();
+    saveLocalDls();
     renderMods();
     var m = findMod(id);
     if (cur === id && !$("detail").hidden) {
       var el = document.querySelector("#detail-body .d-count");
       if (m && el) el.textContent = fmt(m.total) + " unduhan";
-    }
-    var gasUrl = (GAS_URL || "").trim();
-    if (gasUrl && m && m.cloud) {
-      fetch(gasUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "increment_dl", id: id })
-      }).catch(function () {});
     }
   }
 
@@ -716,11 +750,12 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     showDock("Mengunduh Mod", m.t);
 
     if (m.link && /^https?:\/\//.test(m.link)) {
-      updateDock(35, "Menyiapkan tautan unduhan…");
+      updateDock(35, "Menyiapkan berkas dari server…");
       setTimeout(function () {
-        updateDock(75, "Memulai unduhan di browser…");
+        updateDock(80, "Memulai unduhan di browser…");
         var a = document.createElement("a");
         a.href = m.link;
+        if (m.fileName) a.download = m.fileName;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         document.body.appendChild(a);
@@ -728,9 +763,9 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
         a.remove();
         recordDl(id);
         setTimeout(function () {
-          updateDock(100, "Unduhan dimulai! Periksa bilah unduhan browser.", "done");
+          updateDock(100, "Unduhan dimulai! Cek notifikasi unduhan HP.", "done");
         }, 450);
-      }, 400);
+      }, 350);
       return;
     }
 
@@ -753,196 +788,207 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
         recordDl(id);
         updateDock(100, "Selesai diunduh (" + fmtBytes(blob.size) + ")", "done");
       }
-    }, 140);
+    }, 120);
   }
 
-  function fileToBase64WithProgress(file, onProgress) {
+  /* ---- GitHub REST API Helpers ---- */
+  function readFileBase64Only(file, onProgress) {
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
       reader.onprogress = function (e) {
         if (e.lengthComputable && onProgress) onProgress(e.loaded, e.total);
       };
-      reader.onload = function () { resolve(reader.result); };
+      reader.onload = function () {
+        var res = String(reader.result || "");
+        var comma = res.indexOf(",");
+        resolve(comma !== -1 ? res.slice(comma + 1) : res);
+      };
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
   }
 
-  function postWithProgress(url, bodyStr, onUploadProgress, onServerProcessing) {
-    return new Promise(function (resolve, reject) {
-      var xhr = new XMLHttpRequest();
-      activeUploadXhr = xhr;
-      var startTime = Date.now();
+  function ghPutFile(token, path, base64Content, message, sha) {
+    var apiUrl = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" + path;
+    var body = {
+      message: message,
+      content: base64Content,
+      branch: GH_BRANCH
+    };
+    if (sha) body.sha = sha;
 
-      xhr.open("POST", url, true);
-      xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
-
-      xhr.upload.onprogress = function (e) {
-        if (e.lengthComputable) {
-          var elapsed = Math.max(0.1, (Date.now() - startTime) / 1000);
-          var speedBps = e.loaded / elapsed;
-          onUploadProgress(e.loaded, e.total, speedBps);
-          if (e.loaded >= e.total && onServerProcessing) {
-            onServerProcessing();
-          }
+    return fetch(apiUrl, {
+      method: "PUT",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().then(function (data) {
+        if (!r.ok) {
+          if (r.status === 401) throw new Error("Token GitHub salah atau tidak valid.");
+          if (r.status === 403) throw new Error("Token tidak punya izin 'repo'. Pastikan kotak 'repositori' tercentang.");
+          throw new Error(data.message || "Gagal menyimpan ke GitHub (HTTP " + r.status + ")");
         }
-      };
-
-      xhr.onload = function () {
-        activeUploadXhr = null;
-        if (xhr.status >= 200 && xhr.status < 300) {
-          try {
-            resolve(JSON.parse(xhr.responseText));
-          } catch (err) {
-            reject(new Error("Respons server tidak valid."));
-          }
-        } else {
-          reject(new Error("Server mengembalikan status " + xhr.status));
-        }
-      };
-
-      xhr.onerror = function () {
-        activeUploadXhr = null;
-        reject(new Error("Koneksi terputus saat mengunggah."));
-      };
-
-      xhr.onabort = function () {
-        activeUploadXhr = null;
-        reject(new Error("Unggahan dibatalkan."));
-      };
-
-      xhr.send(bodyStr);
+        return data;
+      });
     });
+  }
+
+  function ghGetCatalog(token) {
+    var apiUrl = "https://api.github.com/repos/" + GH_OWNER + "/" + GH_REPO + "/contents/" + CATALOG_PATH + "?ref=" + GH_BRANCH + "&t=" + Date.now();
+    return fetch(apiUrl, {
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Accept": "application/vnd.github+json"
+      }
+    }).then(function (r) {
+      if (r.status === 404) return { sha: null, items: [] };
+      if (!r.ok) throw new Error("Gagal membaca katalog GitHub (HTTP " + r.status + ")");
+      return r.json().then(function (data) {
+        var parsed = [];
+        try {
+          parsed = JSON.parse(b64ToUtf8(data.content || ""));
+          if (!Array.isArray(parsed)) parsed = [];
+        } catch (e) { parsed = []; }
+        return { sha: data.sha, items: parsed };
+      });
+    });
+  }
+
+  function cleanFileName(name) {
+    return String(name || "file").replace(/[^a-zA-Z0-9._-]+/g, "_");
   }
 
   $("upload-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     var msgEl = $("u-msg");
     msgEl.textContent = "";
+
+    var token = $("gh-token").value.trim();
     var title = $("m-title").value.trim();
     var desc = $("m-desc").value.trim();
-    var author = $("m-author").value.trim() || "Kontributor";
+    var author = $("m-author").value.trim() || "Admin";
     var game = $("m-game").value;
     var cat = $("m-cat").value;
     var link = $("m-link").value.trim();
     var f = $("m-file").files[0];
     var p = $("m-preview").files[0];
 
+    if (!token) { msgEl.textContent = "Masukkan Token GitHub (ghp_...) terlebih dahulu."; return; }
     if (title.length < 3) { msgEl.textContent = "Judul minimal 3 karakter."; return; }
-    if (!f && !link) { msgEl.textContent = "Pilih berkas mod atau isi tautan unduhan."; return; }
+    if (!f && !link) { msgEl.textContent = "Pilih berkas mod atau isi tautan unduhan eksternal."; return; }
     if (link && !/^https?:\/\/\S+$/.test(link)) { msgEl.textContent = "Tautan harus diawali http:// atau https://."; return; }
-    if (f && f.size > 25 * 1024 * 1024) { msgEl.textContent = "Ukuran file maksimal 25 MB."; return; }
-    if (p && p.size > 8 * 1024 * 1024) { msgEl.textContent = "Ukuran gambar pratinjau maksimal 8 MB."; return; }
+    if (f && f.size > 25 * 1024 * 1024) { msgEl.textContent = "Ukuran file maksimal 25 MB untuk GitHub."; return; }
+    if (p && p.size > 5 * 1024 * 1024) { msgEl.textContent = "Ukuran gambar pratinjau maksimal 5 MB."; return; }
 
-    var gasUrl = (GAS_URL || "").trim();
     var btn = $("u-submit");
     btn.disabled = true;
+    btn.textContent = "Menerbitkan…";
+    isUploading = true;
 
     try {
-      var totalRawSize = (f ? f.size : 0) + (p ? p.size : 0);
-      setUploadStep(1, "Membaca berkas lokal…", 5, "0 KB / " + fmtBytes(totalRawSize), "Memproses…");
+      saveToken(token);
+      var stamp = Date.now();
+      var totalRaw = (f ? f.size : 0) + (p ? p.size : 0);
+      setUploadStep(1, "Membaca berkas lokal…", 10, "0 KB / " + fmtBytes(totalRaw), "Memproses…");
 
-      var pBase64 = p ? await fileToBase64WithProgress(p, function (loaded, total) {
-        var pct = 5 + (loaded / total) * 10;
-        setUploadStep(1, "Membaca gambar pratinjau…", pct, fmtBytes(loaded) + " / " + fmtBytes(total), "Membaca…");
-      }) : "";
-
-      var fBase64 = f ? await fileToBase64WithProgress(f, function (loaded, total) {
-        var pct = 15 + (loaded / total) * 15;
-        setUploadStep(1, "Membaca berkas mod…", pct, fmtBytes(loaded) + " / " + fmtBytes(total), "Membaca…");
-      }) : "";
-
-      if (gasUrl) {
-        btn.textContent = "Mengunggah…";
-        var payload = {
-          title: title,
-          game: game,
-          category: cat,
-          author: author,
-          desc: desc,
-          link: link,
-          previewName: p ? p.name : "",
-          previewType: p ? (p.type || "image/png") : "",
-          previewBase64: pBase64,
-          fileName: f ? f.name : "",
-          fileType: f ? (f.type || "application/octet-stream") : "",
-          fileBase64: fBase64
-        };
-
-        var bodyStr = JSON.stringify(payload);
-        setUploadStep(2, "Mengirim data ke Google Drive…", 30, "0 KB / " + fmtBytes(bodyStr.length), "Menghubungkan…");
-
-        var result = await postWithProgress(
-          gasUrl,
-          bodyStr,
-          function (loaded, total, speedBps) {
-            var pct = 30 + (loaded / total) * 55;
-            setUploadStep(
-              2,
-              "Mengunggah ke Google Drive…",
-              pct,
-              fmtBytes(loaded) + " / " + fmtBytes(total),
-              "Kecepatan: " + fmtBytes(speedBps) + "/dtk"
-            );
-          },
-          function () {
-            setUploadStep(
-              3,
-              "Menyimpan ke folder Drive & katalog…",
-              90,
-              fmtBytes(bodyStr.length) + " terkirim",
-              "Menunggu konfirmasi Drive…",
-              "indeterminate"
-            );
-          }
-        );
-
-        if (result.status !== "ok") {
-          throw new Error(result.message || "Gagal menyimpan ke Google Drive.");
-        }
-
-        setUploadStep(3, "Selesai! Tersimpan di Google Drive", 100, "100% Terverifikasi", "Berhasil", "done");
-        setTimeout(function () {
-          $("upload-form").reset();
-          closeOverlays();
-          toast("Berhasil! Mod sudah terbit.");
-          fetchCloudMods();
-        }, 700);
-      } else {
-        setUploadStep(2, "Menyimpan ke browser…", 70, fmtBytes(totalRawSize), "Lokal");
-        var newMod = {
-          id: "loc_" + Date.now(),
-          t: title,
-          g: game,
-          c: cat,
-          a: author,
-          desc: desc,
-          link: link,
-          previewData: pBase64,
-          ts: Date.now(),
-          d: fmtDate(Date.now()),
-          dl: 0
-        };
-        localMods.unshift(newMod);
-        saveLocalData();
-        setUploadStep(3, "Selesai!", 100, "100% Selesai", "Lokal", "done");
-        setTimeout(function () {
-          $("upload-form").reset();
-          closeOverlays();
-          renderMods();
-          toast("Mod berhasil disimpan.");
-        }, 600);
+      var previewUrl = "";
+      if (p) {
+        var pB64 = await readFileBase64Only(p, function (loaded, total) {
+          setUploadStep(1, "Membaca gambar pratinjau…", 10 + (loaded / total) * 10, fmtBytes(loaded) + " / " + fmtBytes(total), "Membaca…");
+        });
+        var pPath = "uploads/img_" + stamp + "_" + cleanFileName(p.name);
+        setUploadStep(2, "Mengunggah gambar pratinjau ke GitHub…", 35, fmtBytes(p.size), "Mengirim ke GitHub…");
+        await ghPutFile(token, pPath, pB64, "Tambah gambar pratinjau: " + title, null);
+        previewUrl = rawFileUrl(pPath);
       }
+
+      var finalDownloadUrl = link;
+      var savedFilePath = "";
+      var savedFileName = f ? f.name : "";
+      var savedFileSize = f ? fmtBytes(f.size) : "";
+
+      if (f) {
+        var fB64 = await readFileBase64Only(f, function (loaded, total) {
+          setUploadStep(1, "Membaca berkas mod…", 20 + (loaded / total) * 15, fmtBytes(loaded) + " / " + fmtBytes(total), "Membaca…");
+        });
+        savedFilePath = "uploads/mod_" + stamp + "_" + cleanFileName(f.name);
+        setUploadStep(2, "Mengunggah berkas mod ke GitHub…", 60, fmtBytes(f.size), "Mengirim ke GitHub…");
+        await ghPutFile(token, savedFilePath, fB64, "Unggah berkas mod: " + title, null);
+        finalDownloadUrl = rawFileUrl(savedFilePath);
+      }
+
+      setUploadStep(3, "Memperbarui katalog publik (mods.json)…", 85, "Menyimpan metadata", "Sinkronisasi…", "indeterminate");
+      var catData = await ghGetCatalog(token);
+      var newEntry = {
+        id: "gh_" + stamp,
+        t: title,
+        g: game,
+        c: cat,
+        a: author,
+        desc: desc,
+        link: finalDownloadUrl,
+        previewUrl: previewUrl,
+        filePath: savedFilePath,
+        fileName: savedFileName,
+        fileSize: savedFileSize,
+        ts: stamp,
+        dl: 0
+      };
+      catData.items.unshift(newEntry);
+      var updatedJsonB64 = utf8ToB64(JSON.stringify(catData.items, null, 2));
+      await ghPutFile(token, CATALOG_PATH, updatedJsonB64, "Terbitkan mod: " + title, catData.sha);
+
+      setUploadStep(3, "Selesai! Mod resmi terbit untuk publik", 100, "100% Tersimpan di GitHub", "Berhasil", "done");
+      cloudMods = catData.items.map(function (item) {
+        return Object.assign({}, item, { cloud: true, d: fmtDate(item.ts), dl: Number(item.dl || 0) });
+      });
+      renderMods();
+
+      setTimeout(function () {
+        isUploading = false;
+        $("upload-form").reset();
+        closeOverlays();
+        toast("Berhasil! Mod sudah terbit ke publik.");
+        fetchCloudMods();
+      }, 800);
     } catch (err) {
-      if (err && err.message !== "Unggahan dibatalkan.") {
-        setUploadStep(2, "Unggahan gagal", 100, "Terhenti", "Gagal", "err");
-        msgEl.textContent = "Terjadi kesalahan: " + (err.message || "Gagal mengunggah.");
-      }
+      isUploading = false;
+      setUploadStep(2, "Unggahan gagal", 100, "Terhenti", "Gagal", "err");
+      msgEl.textContent = "Gagal: " + (err.message || "Terjadi kesalahan koneksi.");
     } finally {
+      isUploading = false;
       btn.disabled = false;
-      btn.textContent = "Terbitkan mod";
+      btn.textContent = "Terbitkan ke Publik";
     }
   });
+
+  async function deleteFromGithub(id) {
+    var token = getSavedToken();
+    if (!token) {
+      toast("Buka 'Unggah mod' dan isi Token GitHub terlebih dahulu.");
+      return;
+    }
+    showDock("Menghapus Mod", "Memperbarui katalog GitHub…");
+    updateDock(45, "Menghapus dari mods.json…");
+    try {
+      var catData = await ghGetCatalog(token);
+      var filtered = catData.items.filter(function (x) { return x.id !== id; });
+      var updatedJsonB64 = utf8ToB64(JSON.stringify(filtered, null, 2));
+      await ghPutFile(token, CATALOG_PATH, updatedJsonB64, "Hapus mod: " + id, catData.sha);
+      cloudMods = filtered.map(function (item) {
+        return Object.assign({}, item, { cloud: true, d: fmtDate(item.ts), dl: Number(item.dl || 0) });
+      });
+      closeOverlays();
+      renderMods();
+      updateDock(100, "Mod berhasil dihapus dari katalog.", "done");
+    } catch (e) {
+      updateDock(100, "Gagal menghapus: " + e.message, "err");
+    }
+  }
 
   document.addEventListener("click", function (e) {
     if (e.target.classList && e.target.classList.contains("overlay")) { closeOverlays(); return; }
@@ -962,13 +1008,7 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     if (del) {
       var id = del.dataset.del;
       if (delArm !== id) { delArm = id; del.textContent = "Yakin hapus?"; }
-      else {
-        localMods = localMods.filter(function (x) { return x.id !== id; });
-        saveLocalData();
-        closeOverlays();
-        renderMods();
-        toast("Mod dihapus.");
-      }
+      else { deleteFromGithub(id); }
       return;
     }
     if (e.target.closest("[data-close]")) closeOverlays();
