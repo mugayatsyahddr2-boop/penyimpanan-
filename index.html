@@ -213,14 +213,14 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
 .dock-close { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 4px; }
 .dock-close:hover { color: var(--fg); }
 
-/* Clean non-intrusive ad slots */
-.ad-slot-wrap { margin-top: 24px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 8px; }
+/* Dedicated non-intrusive ad zones */
+.ad-slot-wrap { margin-top: 28px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 10px; clear: both; }
 .ad-slot-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
-.ad-label { display: inline-block; padding: 1px 7px; border-radius: 4px; background: var(--surface2); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
-.ad-slot-box { min-height: 76px; border-radius: 6px; background: var(--surface2); border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; padding: 10px 14px; text-align: center; overflow: hidden; }
-.ad-placeholder-text { margin: 0; font-size: 13px; color: var(--muted); }
-.ad-placeholder-text code { font-size: 12px; color: var(--fg); }
-.ad-slot-wrap.has-ad .ad-slot-box { border-style: solid; border-color: transparent; background: transparent; padding: 0; min-height: 0; }
+.ad-label { display: inline-block; padding: 2px 8px; border-radius: 4px; background: var(--surface2); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.ad-slot-box { min-height: 90px; width: 100%; border-radius: 6px; background: var(--surface2); border: 1px dashed var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; text-align: center; overflow: hidden; position: relative; z-index: 1; }
+.ad-slot-box iframe { max-width: 100%; border: 0; }
+.ad-placeholder-text { margin: 0; font-size: 12.5px; color: var(--muted); }
+.ad-slot-wrap.has-ad .ad-slot-box { border-style: solid; border-color: var(--line); background: var(--surface2); padding: 12px; }
 .ad-slot-wrap.has-ad .ad-placeholder-text { display: none; }
 
 @media (max-width: 860px) {
@@ -288,7 +288,17 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
       <span>Slot sponsor rapi tanpa mengganggu unduhan</span>
     </div>
     <div class="ad-slot-box" id="ad-container-mid">
-      <script data-cfasync="false" src="https://accountut.com/1/b43ec5a20aaba4b00accea5d3a8976c8"></script>
+      <p class="ad-placeholder-text">Zona iklan khusus sponsor (300&times;250) &mdash; terpisah dari menu, pencarian, dan tombol unduh.</p>
+      <script>
+        atOptions = {
+          'key' : '191206ec75d2e1ec84edb8df6e7c74c5',
+          'format' : 'iframe',
+          'height' : 250,
+          'width' : 300,
+          'params' : {}
+        };
+      </script>
+      <script data-cfasync="false" src="https://bellnewyork.org/22/191206ec75d2e1ec84edb8df6e7c74c5"></script>
     </div>
   </div>
 
@@ -338,7 +348,8 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
       <span>Dukungan kreator &amp; sponsor</span>
     </div>
     <div class="ad-slot-box" id="ad-container-bottom">
-      <script data-cfasync="false" src="https://bellnewyork.org/14/633455fc0e99c4214c8338bb7a0c5d4e"></script>
+      <p class="ad-placeholder-text">Zona iklan bawah halaman &mdash; tidak menumpuk di atas kartu mod atau modal unggah.</p>
+      <script data-cfasync="false" src="https://accountut.com/1/b43ec5a20aaba4b00accea5d3a8976c8"></script>
     </div>
   </div>
 
