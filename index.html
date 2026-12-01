@@ -213,6 +213,16 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
 .dock-close { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 4px; }
 .dock-close:hover { color: var(--fg); }
 
+/* Clean non-intrusive ad slots */
+.ad-slot-wrap { margin-top: 24px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: grid; gap: 8px; }
+.ad-slot-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+.ad-label { display: inline-block; padding: 1px 7px; border-radius: 4px; background: var(--surface2); color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.ad-slot-box { min-height: 76px; border-radius: 6px; background: var(--surface2); border: 1px dashed var(--line); display: flex; align-items: center; justify-content: center; padding: 10px 14px; text-align: center; overflow: hidden; }
+.ad-placeholder-text { margin: 0; font-size: 13px; color: var(--muted); }
+.ad-placeholder-text code { font-size: 12px; color: var(--fg); }
+.ad-slot-wrap.has-ad .ad-slot-box { border-style: solid; border-color: transparent; background: transparent; padding: 0; min-height: 0; }
+.ad-slot-wrap.has-ad .ad-placeholder-text { display: none; }
+
 @media (max-width: 860px) {
   .news-grid .card, .news-grid .card.lead { grid-column: span 6; }
   .news-grid .card.lead { grid-column: span 12; }
@@ -272,6 +282,16 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     <div class="guide-row" id="guides"></div>
   </section>
 
+  <div class="ad-slot-wrap" id="ad-slot-mid" aria-label="Sponsor dan iklan">
+    <div class="ad-slot-head">
+      <span class="ad-label">Iklan</span>
+      <span>Slot sponsor rapi tanpa mengganggu unduhan</span>
+    </div>
+    <div class="ad-slot-box" id="ad-container-mid">
+      <script data-cfasync="false" src="https://accountut.com/1/b43ec5a20aaba4b00accea5d3a8976c8"></script>
+    </div>
+  </div>
+
   <section id="server">
     <div class="sec-head"><h2>Peringkat server</h2></div>
     <div class="split">
@@ -312,6 +332,16 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   </section>
 </main>
 
+  <div class="ad-slot-wrap" id="ad-slot-bottom" aria-label="Iklan bawah halaman">
+    <div class="ad-slot-head">
+      <span class="ad-label">Iklan</span>
+      <span>Dukungan kreator &amp; sponsor</span>
+    </div>
+    <div class="ad-slot-box" id="ad-container-bottom">
+      <script data-cfasync="false" src="https://bellnewyork.org/14/633455fc0e99c4214c8338bb7a0c5d4e"></script>
+    </div>
+  </div>
+
 <footer>
   <div class="wrap">
     <div class="foot">
@@ -337,10 +367,10 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     <div class="sheet-head"><h2 id="u-title">Unggah mod ke GitHub</h2><button class="ghost" type="button" data-close>Tutup</button></div>
     
     <div class="field">
-      <label>Jalur unggah GitHub</label>
-      <div class="route-tabs" id="route-tabs" role="group" aria-label="Pilih jalur unggah GitHub">
+      <label>Jalur unggah</label>
+      <div class="route-tabs" id="route-tabs" role="group" aria-label="Pilih jalur unggah">
         <button class="route-btn" type="button" data-route="admin" aria-pressed="true">Admin GitHub (mods.json)</button>
-        <button class="route-btn" type="button" data-route="gh_community" aria-pressed="false">Jalur GitHub Komunitas</button>
+        <button class="route-btn" type="button" data-route="visitor_public" aria-pressed="false">Komunitas Publik (Tanpa Token)</button>
       </div>
       <p class="route-note" id="route-desc">Menyimpan berkas ke folder <code>uploads/</code> dan memperbarui <code>mods.json</code> di repository GitHub.</p>
     </div>
@@ -354,6 +384,11 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
         </div>
         <span class="help" id="token-help">Cukup isi sekali. Token disimpan aman di HP Anda agar hanya Anda yang bisa menerbitkan mod ke publik.</span>
       </div>
+    </div>
+
+    <div class="token-box" id="visitor-info-box" hidden>
+      <p class="route-note" style="color:var(--fg);font-weight:600">Unggah Komunitas Tanpa Token GitHub</p>
+      <span class="help">Pengunjung tidak perlu mengisi token GitHub apa pun. Jika endpoint publik terhubung, mod tampil di semua perangkat; jika belum, mod tersimpan di perangkat ini agar tidak gagal saat dikirim.</span>
     </div>
 
     <div class="field"><label for="m-title">Judul mod</label><input id="m-title" maxlength="80" placeholder="Contoh: Mobil sport 2010"></div>
@@ -421,9 +456,9 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   var GH_BRANCH = "main";
   var CATALOG_PATH = "mods.json";
 
-  var GH_COMMUNITY_CATALOG_PATH = "community_mods.json";
-  var GH_COMMUNITY_UPLOAD_DIR = "uploads/community";
+  var COMMUNITY_PUBLIC_ENDPOINT = ""; // Isi URL endpoint publik (mis. Google Apps Script / API) agar unggahan tanpa token tampil lintas perangkat
   var STORAGE_KEY_TOKEN = "modkota_gh_token_v1";
+  var STORAGE_KEY_VISITOR_MODS = "modkota_visitor_public_mods_v1";
   var STORAGE_KEY_DLS = "modkota_dls_v4";
 
   var GAMES = [
@@ -447,7 +482,6 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     { g: "GTA 5", t: "Memasang skrip pertama dengan benar", date: "27 Nov 2026" }
   ];
   var SERVERS = [
-    ["Nusa Roleplay", "GTA 5", "Mobile", 12840, true],
     ["Garuda RP", "GTA 5", "PC", 8120, false],
     ["Kota Merdeka", "GTA San Andreas", "PC", 5430, false],
     ["Archipelago Online", "GTA San Andreas", "Mobile", 3977, false],
@@ -473,6 +507,7 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   var state = { game: "Semua", q: "", newsCat: "Semua", modCat: "Semua", sort: "new", uploadRoute: "admin" };
   var cloudMods = [];
   var communityMods = [];
+  var localVisitorMods = [];
   var dlCounts = {};
   var cur = null;
   var delArm = null;
@@ -508,19 +543,32 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     try {
       dlCounts = JSON.parse(localStorage.getItem(STORAGE_KEY_DLS) || "{}") || {};
     } catch (e) { dlCounts = {}; }
+    try {
+      localVisitorMods = JSON.parse(localStorage.getItem(STORAGE_KEY_VISITOR_MODS) || "[]") || [];
+      if (!Array.isArray(localVisitorMods)) localVisitorMods = [];
+    } catch (e) { localVisitorMods = []; }
+  }
+
+  function saveVisitorMods() {
+    try { localStorage.setItem(STORAGE_KEY_VISITOR_MODS, JSON.stringify(localVisitorMods)); } catch (e) {}
   }
 
   function fetchCommunityMods() {
-    var url = rawFileUrl(GH_COMMUNITY_CATALOG_PATH) + "?t=" + Date.now();
-    fetch(url)
+    var ep = (COMMUNITY_PUBLIC_ENDPOINT || "").trim();
+    if (!ep) {
+      communityMods = [];
+      renderMods();
+      return;
+    }
+    fetch(ep + (ep.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now())
       .then(function (r) {
-        if (r.status === 404) return [];
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       })
       .then(function (data) {
-        if (Array.isArray(data)) {
-          communityMods = data.map(function (item) {
+        var list = Array.isArray(data) ? data : (data && Array.isArray(data.mods) ? data.mods : null);
+        if (list) {
+          communityMods = list.map(function (item) {
             return Object.assign({}, item, {
               community: true,
               d: fmtDate(item.ts),
@@ -621,10 +669,15 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   }
 
   function allMods() {
+    var seenIds = {};
     var commMapped = communityMods.map(function (m) {
+      seenIds[m.id] = true;
       return Object.assign({}, m, { community: true });
     });
-    var arr = cloudMods.concat(commMapped, DEMO_MODS);
+    var visLocalMapped = localVisitorMods.filter(function (m) { return !seenIds[m.id]; }).map(function (m) {
+      return Object.assign({}, m, { visitorLocal: true });
+    });
+    var arr = cloudMods.concat(commMapped, visLocalMapped, DEMO_MODS);
     arr.forEach(function (m) {
       m.total = (m.dl || 0) + (dlCounts[m.id] || 0);
       if (!m.d && m.ts) m.d = fmtDate(m.ts);
@@ -646,8 +699,8 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     var badge = m.cloud
       ? '<span class="pill cloud">Publik</span>'
       : (m.community
-        ? '<span class="pill comm">GitHub Komunitas</span>'
-        : '<span class="pill">Contoh</span>');
+        ? '<span class="pill comm">Komunitas Publik</span>'
+        : (m.visitorLocal ? '<span class="pill local">Perangkat Ini</span>' : '<span class="pill">Contoh</span>'));
     return '<article class="card mod"><div class="thumb' + (hasImg ? " has-img" : "") + '" style="--h:' + hue(m.g) + '" data-open="' + esc(m.id) + '">' + thumbInner(m) +
       '</div><div class="body"><span class="cat">' + esc(m.c) + '</span><h3><a href="#" data-open="' + esc(m.id) + '">' + esc(m.t) + '</a></h3><div class="meta"><span>' + esc(m.a) + "</span><span>" + esc(m.d || "Baru") + "</span>" +
       badge + '</div><div class="mod-foot"><span>' + fmt(m.total) + " unduhan</span>" + dlControl(m, "dl") + "</div></div></article>";
@@ -751,20 +804,22 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   });
 
   function applyUploadRoute(route) {
-    state.uploadRoute = route === "gh_community" ? "gh_community" : "admin";
+    state.uploadRoute = route === "visitor_public" ? "visitor_public" : "admin";
     var btns = document.querySelectorAll("#route-tabs .route-btn");
     btns.forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.route === state.uploadRoute));
     });
-    $("admin-token-box").hidden = false;
-    if (state.uploadRoute === "admin") {
+    var isVisitor = state.uploadRoute === "visitor_public";
+    $("admin-token-box").hidden = isVisitor;
+    $("visitor-info-box").hidden = !isVisitor;
+    if (!isVisitor) {
       $("u-title").textContent = "Unggah mod ke GitHub";
       $("u-submit").textContent = "Terbitkan ke Publik";
       $("route-desc").innerHTML = "Menyimpan berkas ke <code>uploads/</code> dan memperbarui <code>mods.json</code> di repository GitHub.";
     } else {
-      $("u-title").textContent = "Jalur GitHub Komunitas";
-      $("u-submit").textContent = "Terbitkan ke Jalur Komunitas";
-      $("route-desc").innerHTML = "Menyimpan berkas ke <code>uploads/community/</code> dan memperbarui <code>community_mods.json</code> di repository GitHub.";
+      $("u-title").textContent = "Unggah Komunitas Publik";
+      $("u-submit").textContent = "Kirim Mod ke Publik";
+      $("route-desc").textContent = "Pengunjung dapat mengirim mod tanpa mengisi token GitHub admin.";
     }
   }
 
@@ -944,11 +999,11 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     var msgEl = $("u-msg");
     msgEl.textContent = "";
 
-    var route = state.uploadRoute === "gh_community" ? "gh_community" : "admin";
+    var route = state.uploadRoute === "visitor_public" ? "visitor_public" : "admin";
     var token = $("gh-token").value.trim();
     var title = $("m-title").value.trim();
     var desc = $("m-desc").value.trim();
-    var defaultAuthor = route === "admin" ? "Admin" : "Komunitas";
+    var defaultAuthor = route === "admin" ? "Admin" : "Pengunjung";
     var author = $("m-author").value.trim() || defaultAuthor;
     var game = $("m-game").value;
     var cat = $("m-cat").value;
@@ -956,97 +1011,144 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
     var f = $("m-file").files[0];
     var p = $("m-preview").files[0];
 
-    if (!token) { msgEl.textContent = "Masukkan Token GitHub (ghp_...) terlebih dahulu."; return; }
+    if (route === "admin" && !token) { msgEl.textContent = "Masukkan Token GitHub (ghp_...) terlebih dahulu."; return; }
     if (title.length < 3) { msgEl.textContent = "Judul minimal 3 karakter."; return; }
     if (!f && !link) { msgEl.textContent = "Pilih berkas mod atau isi tautan unduhan eksternal."; return; }
     if (link && !/^https?:\/\/\S+$/.test(link)) { msgEl.textContent = "Tautan harus diawali http:// atau https://."; return; }
-    if (f && f.size > 25 * 1024 * 1024) { msgEl.textContent = "Ukuran file maksimal 25 MB untuk GitHub."; return; }
+    if (f && f.size > 25 * 1024 * 1024) { msgEl.textContent = "Ukuran file maksimal 25 MB."; return; }
     if (p && p.size > 5 * 1024 * 1024) { msgEl.textContent = "Ukuran gambar pratinjau maksimal 5 MB."; return; }
 
     var btn = $("u-submit");
     var prevBtnText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = "Menerbitkan…";
+    btn.textContent = route === "admin" ? "Menerbitkan…" : "Mengirim…";
     isUploading = true;
 
     try {
-      saveToken(token);
-      var isCommRoute = route === "gh_community";
-      var uploadDir = isCommRoute ? GH_COMMUNITY_UPLOAD_DIR : "uploads";
-      var catalogFile = isCommRoute ? GH_COMMUNITY_CATALOG_PATH : CATALOG_PATH;
-      var idPrefix = isCommRoute ? "comm_" : "gh_";
-
       var stamp = Date.now();
       var totalRaw = (f ? f.size : 0) + (p ? p.size : 0);
       setUploadStep(1, "Membaca berkas lokal…", 10, "0 KB / " + fmtBytes(totalRaw), "Memproses…");
 
       var previewUrl = "";
+      var pB64 = "";
       if (p) {
-        var pB64 = await readFileBase64Only(p, function (loaded, total) {
+        pB64 = await readFileBase64Only(p, function (loaded, total) {
           setUploadStep(1, "Membaca gambar pratinjau…", 10 + (loaded / total) * 15, fmtBytes(loaded) + " / " + fmtBytes(total), "Membaca…");
         });
-        var pPath = uploadDir + "/img_" + stamp + "_" + cleanFileName(p.name);
-        setUploadStep(2, "Mengunggah gambar pratinjau ke GitHub…", 45, fmtBytes(p.size), "Mengirim ke GitHub…");
-        await ghPutFile(token, pPath, pB64, "Tambah gambar pratinjau: " + title, null);
-        previewUrl = rawFileUrl(pPath);
       }
 
       var finalDownloadUrl = link;
       var savedFilePath = "";
       var savedFileName = f ? f.name : "";
       var savedFileSize = f ? fmtBytes(f.size) : "";
-
+      var fB64 = "";
       if (f) {
-        var fB64 = await readFileBase64Only(f, function (loaded, total) {
+        fB64 = await readFileBase64Only(f, function (loaded, total) {
           setUploadStep(1, "Membaca berkas mod…", 25 + (loaded / total) * 15, fmtBytes(loaded) + " / " + fmtBytes(total), "Membaca…");
         });
-        savedFilePath = uploadDir + "/mod_" + stamp + "_" + cleanFileName(f.name);
-        setUploadStep(2, "Mengunggah berkas mod ke GitHub…", 70, fmtBytes(f.size), "Mengirim ke GitHub…");
-        await ghPutFile(token, savedFilePath, fB64, "Unggah berkas mod: " + title, null);
-        finalDownloadUrl = rawFileUrl(savedFilePath);
       }
 
-      setUploadStep(3, "Memperbarui katalog GitHub (" + catalogFile + ")…", 88, "Menyimpan metadata", "Sinkronisasi…", "indeterminate");
-      var catData = await ghGetCatalog(token, catalogFile);
-      var newEntry = {
-        id: idPrefix + stamp,
-        t: title,
-        g: game,
-        c: cat,
-        a: author,
-        desc: desc,
-        link: finalDownloadUrl,
-        previewUrl: previewUrl,
-        filePath: savedFilePath,
-        fileName: savedFileName,
-        fileSize: savedFileSize,
-        ts: stamp,
-        dl: 0
-      };
-      catData.items.unshift(newEntry);
-      var updatedJsonB64 = utf8ToB64(JSON.stringify(catData.items, null, 2));
-      await ghPutFile(token, catalogFile, updatedJsonB64, "Terbitkan mod (" + catalogFile + "): " + title, catData.sha);
+      if (route === "admin") {
+        saveToken(token);
+        if (p) {
+          var pPath = "uploads/img_" + stamp + "_" + cleanFileName(p.name);
+          setUploadStep(2, "Mengunggah gambar pratinjau ke GitHub…", 50, fmtBytes(p.size), "Mengirim ke GitHub…");
+          await ghPutFile(token, pPath, pB64, "Tambah gambar pratinjau: " + title, null);
+          previewUrl = rawFileUrl(pPath);
+        }
+        if (f) {
+          savedFilePath = "uploads/mod_" + stamp + "_" + cleanFileName(f.name);
+          setUploadStep(2, "Mengunggah berkas mod ke GitHub…", 70, fmtBytes(f.size), "Mengirim ke GitHub…");
+          await ghPutFile(token, savedFilePath, fB64, "Unggah berkas mod: " + title, null);
+          finalDownloadUrl = rawFileUrl(savedFilePath);
+        }
+        setUploadStep(3, "Memperbarui katalog publik (mods.json)…", 88, "Menyimpan metadata", "Sinkronisasi…", "indeterminate");
+        var catData = await ghGetCatalog(token, CATALOG_PATH);
+        var newEntry = {
+          id: "gh_" + stamp,
+          t: title,
+          g: game,
+          c: cat,
+          a: author,
+          desc: desc,
+          link: finalDownloadUrl,
+          previewUrl: previewUrl,
+          filePath: savedFilePath,
+          fileName: savedFileName,
+          fileSize: savedFileSize,
+          ts: stamp,
+          dl: 0
+        };
+        catData.items.unshift(newEntry);
+        var updatedJsonB64 = utf8ToB64(JSON.stringify(catData.items, null, 2));
+        await ghPutFile(token, CATALOG_PATH, updatedJsonB64, "Terbitkan mod: " + title, catData.sha);
 
-      setUploadStep(3, "Selesai! Mod tersimpan di GitHub", 100, "100% Tersimpan di GitHub", "Berhasil", "done");
-      if (isCommRoute) {
-        communityMods = catData.items.map(function (item) {
-          return Object.assign({}, item, { community: true, d: fmtDate(item.ts), dl: Number(item.dl || 0) });
-        });
-      } else {
+        setUploadStep(3, "Selesai! Mod resmi terbit untuk publik", 100, "100% Tersimpan di GitHub", "Berhasil", "done");
         cloudMods = catData.items.map(function (item) {
           return Object.assign({}, item, { cloud: true, d: fmtDate(item.ts), dl: Number(item.dl || 0) });
         });
+        renderMods();
+        setTimeout(function () {
+          isUploading = false;
+          $("upload-form").reset();
+          closeOverlays();
+          toast("Berhasil! Mod sudah terbit ke publik.");
+          fetchCloudMods();
+        }, 800);
+      } else {
+        if (p && p.size <= 350000) {
+          previewUrl = "data:" + (p.type || "image/jpeg") + ";base64," + pB64;
+        }
+        if (!finalDownloadUrl && f) {
+          finalDownloadUrl = URL.createObjectURL(f);
+        }
+        var visitorEntry = {
+          id: "pub_" + stamp,
+          t: title,
+          g: game,
+          c: cat,
+          a: author,
+          desc: desc,
+          link: finalDownloadUrl,
+          previewUrl: previewUrl,
+          fileName: savedFileName,
+          fileSize: savedFileSize,
+          ts: stamp,
+          dl: 0
+        };
+        var ep = (COMMUNITY_PUBLIC_ENDPOINT || "").trim();
+        if (ep) {
+          setUploadStep(2, "Mengirim ke endpoint publik komunitas…", 70, fmtBytes(totalRaw), "Mengirim…");
+          var resp = await fetch(ep, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(visitorEntry)
+          });
+          if (!resp.ok) throw new Error("Endpoint publik menolak kiriman (HTTP " + resp.status + ")");
+          setUploadStep(3, "Terbit untuk semua perangkat", 100, "Tersimpan di endpoint publik", "Berhasil", "done");
+          communityMods.unshift(Object.assign({}, visitorEntry, { community: true, d: fmtDate(stamp) }));
+          renderMods();
+          setTimeout(function () {
+            isUploading = false;
+            $("upload-form").reset();
+            closeOverlays();
+            toast("Mod komunitas terkirim dan tampil ke publik!");
+            fetchCommunityMods();
+          }, 700);
+        } else {
+          setUploadStep(2, "Menyimpan kiriman pengunjung…", 75, fmtBytes(totalRaw), "Perangkat ini");
+          setUploadStep(3, "Tersimpan tanpa token GitHub", 100, "Tampil di perangkat ini", "Selesai", "done");
+          localVisitorMods.unshift(Object.assign({}, visitorEntry, { visitorLocal: true, d: fmtDate(stamp) }));
+          saveVisitorMods();
+          renderMods();
+          setTimeout(function () {
+            isUploading = false;
+            $("upload-form").reset();
+            closeOverlays();
+            toast("Mod tersimpan tanpa token GitHub (tampil di perangkat ini).");
+          }, 700);
+        }
       }
-      renderMods();
-
-      setTimeout(function () {
-        isUploading = false;
-        $("upload-form").reset();
-        closeOverlays();
-        toast("Berhasil! Mod tersimpan di GitHub.");
-        fetchCloudMods();
-        fetchCommunityMods();
-      }, 800);
     } catch (err) {
       isUploading = false;
       setUploadStep(2, "Unggahan gagal", 100, "Terhenti", "Gagal", "err");
@@ -1125,8 +1227,21 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   renderAll();
   fetchCloudMods();
   fetchCommunityMods();
+  function syncAdSlots() {
+    [["ad-slot-mid", "ad-container-mid"], ["ad-slot-bottom", "ad-container-bottom"]].forEach(function (pair) {
+      var wrap = $(pair[0]);
+      var box = $(pair[1]);
+      if (!wrap || !box) return;
+      var hasCustomContent = Array.prototype.some.call(box.childNodes, function (node) {
+        if (node.nodeType === 1 && !node.classList.contains("ad-placeholder-text")) return true;
+        if (node.nodeType === 3 && node.textContent.trim().length > 0) return true;
+        return false;
+      });
+      wrap.classList.toggle("has-ad", hasCustomContent);
+    });
+  }
+  syncAdSlots();
 })();
 </script>
-<script src="community.js"></script>
 </body>
 </html>
