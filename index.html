@@ -1239,19 +1239,25 @@ a.dl, a.btn { display: inline-block; text-decoration: none; }
   fetchCloudMods();
   fetchCommunityMods();
   function syncAdSlots() {
-    [["ad-slot-mid", "ad-container-mid"], ["ad-slot-bottom", "ad-container-bottom"]].forEach(function (pair) {
-      var wrap = $(pair[0]);
-      var box = $(pair[1]);
+    [["ad-slot-mid", "ad-container-mid", "Banner 300x250"], ["ad-slot-bottom", "ad-container-bottom", "Skrip Bawah"]].forEach(function (entry) {
+      var wrap = $(entry[0]);
+      var box = $(entry[1]);
+      var label = entry[2];
       if (!wrap || !box) return;
-      var hasCustomContent = Array.prototype.some.call(box.childNodes, function (node) {
-        if (node.nodeType === 1 && !node.classList.contains("ad-placeholder-text")) return true;
-        if (node.nodeType === 3 && node.textContent.trim().length > 0) return true;
-        return false;
-      });
-      wrap.classList.toggle("has-ad", hasCustomContent);
+      var hasRenderedAd = !!box.querySelector("iframe, img, ins, [data-ad-rendered='true']");
+      var hasScript = !!box.querySelector("script[src]");
+      wrap.classList.toggle("has-ad", hasRenderedAd);
+      var ph = box.querySelector(".ad-placeholder-text");
+      if (ph && !hasRenderedAd) {
+        ph.textContent = hasScript
+          ? label + " dimuat — jika kotak tetap kosong, tipe iklannya non-banner atau diblokir jaringan/domain."
+          : "Zona iklan kosong — siap diisi skrip banner baru.";
+      }
     });
   }
   syncAdSlots();
+  setTimeout(syncAdSlots, 1500);
+  setTimeout(syncAdSlots, 4000);
 })();
 </script>
 </body>
