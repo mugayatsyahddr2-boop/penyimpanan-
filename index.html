@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mod Kota</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f1f4f8; --surface: #ffffff; --surface2: #e6ebf2; --fg: #131820; --muted: #5a6575;
+  --line: #d3dae5; --accent: #0b7a85; --accent-fg: #ffffff; --warm: #d98a00; --good: #1f8a4c; --bad: #d63638;
+  --font-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1319; --surface: #161d26; --surface2: #202a36; --fg: #e8edf4; --muted: #93a0b2;
+    --line: #2a3644; --accent: #3cc6cf; --accent-fg: #06171a; --warm: #f0b429; --good: #4cc47f; --bad: #f26365;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1319; --surface: #161d26; --surface2: #202a36; --fg: #e8edf4; --muted: #93a0b2;
+  --line: #2a3644; --accent: #3cc6cf; --accent-fg: #06171a; --warm: #f0b429; --good: #4cc47f; --bad: #f26365;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.55; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+img { max-width: 100%; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; margin: 0; letter-spacing: .01em; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+
+/* header */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top-row { display: flex; align-items: center; gap: 16px; padding-block: 10px; }
+.brand { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: .02em; display: flex; align-items: baseline; gap: 6px; flex: none; }
+.brand b { color: var(--accent); }
+.brand small { font: 500 11px var(--font-body); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.nav { display: flex; gap: 4px; margin-left: 8px; }
+.nav a { padding: 6px 12px; border-radius: 4px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.nav a:hover { background: var(--surface2); color: var(--fg); }
+.search { margin-left: auto; position: relative; flex: 0 1 300px; min-width: 0; }
+.search input { width: 100%; padding: 8px 12px; background: var(--surface2); border: 1px solid transparent; border-radius: 4px; }
+.search input:focus { border-color: var(--accent); outline: none; }
+.icon-btn { flex: none; background: var(--surface2); border: 0; border-radius: 4px; padding: 8px 12px; cursor: pointer; font-weight: 500; }
+.icon-btn:hover { background: var(--line); }
+.games { display: flex; gap: 8px; overflow-x: auto; padding-block: 10px; scrollbar-width: thin; }
+.chip { flex: none; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 500; font-size: 14px; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+/* banner */
+.banner { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 20px; padding: 14px 18px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warm); }
+.banner strong { font-family: var(--font-display); font-size: 20px; }
+.banner p { margin: 0; color: var(--muted); min-width: 0; }
+.btn { display: inline-block; padding: 8px 16px; border-radius: 4px; background: var(--accent); color: var(--accent-fg); font-weight: 600; border: 0; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+
+/* sections */
+section { margin-top: 36px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.sec-head h2 { font-size: 30px; }
+.sec-head a, .sec-head .link { color: var(--accent); font-weight: 600; font-size: 14px; }
+.sub-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.sub-tabs button { padding: 4px 10px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font-weight: 500; }
+.sub-tabs button[aria-pressed="true"] { background: var(--surface2); color: var(--fg); }
+
+/* thumbnails */
+.thumb { position: relative; aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: 6px;
+  background:
+    linear-gradient(180deg, transparent 55%, hsl(var(--h) 40% 12% / .55)),
+    repeating-linear-gradient(90deg, hsl(var(--h) 35% 22% / .35) 0 2px, transparent 2px 22px),
+    linear-gradient(160deg, hsl(var(--h) 60% 48%), hsl(calc(var(--h) + 30) 55% 26%)); }
+.thumb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 38%;
+  background: linear-gradient(90deg, hsl(var(--h) 40% 10% / .5) 0 8%, transparent 8% 14%, hsl(var(--h) 40% 10% / .5) 14% 30%, transparent 30% 34%, hsl(var(--h) 40% 10% / .5) 34% 52%, transparent 52% 58%, hsl(var(--h) 40% 10% / .5) 58% 80%, transparent 80% 84%, hsl(var(--h) 40% 10% / .5) 84% 100%); }
+.tag { position: absolute; z-index: 1; left: 8px; top: 8px; padding: 2px 8px; border-radius: 3px; background: rgb(0 0 0 / .62); color: #fff; font-size: 12px; font-weight: 600; }
+
+/* news */
+.news-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.card:hover { border-color: var(--accent); }
+.card .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0; }
+.card h3 { font-size: 22px; }
+.card p { margin: 0; color: var(--muted); font-size: 14px; }
+.meta { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; margin-top: auto; padding-top: 6px; }
+.news-grid .card { grid-column: span 4; }
+.news-grid .card.lead { grid-column: span 8; }
+.news-grid .card.lead h3 { font-size: 30px; }
+.news-grid .card.lead .thumb { border-radius: 0; aspect-ratio: 21 / 9; }
+.news-grid .card .thumb { border-radius: 0; }
+
+/* guides */
+.guide-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.guide .body h3 { font-size: 19px; }
+
+/* servers + stats */
+.split { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.table-box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-weight: 600; }
+th.num { text-align: right; }
+.rank { color: var(--muted); width: 36px; }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--surface2); color: var(--muted); }
+.pill.ad { background: color-mix(in srgb, var(--warm) 22%, transparent); color: var(--fg); }
+.pill.cloud { background: color-mix(in srgb, var(--good) 20%, transparent); color: var(--good); font-weight: 600; }
+.online::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--good); margin-right: 6px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
+.stat b { display: block; font-family: var(--font-display); font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 13px; }
+.plus { margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+.plus h3 { font-size: 24px; }
+.plus ul { margin: 8px 0 12px; padding-left: 18px; color: var(--muted); }
+
+/* mods */
+.mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.mod .body h3 { font-size: 18px; }
+.mod .cat { font-size: 12.5px; color: var(--accent); font-weight: 600; }
+.mod-foot { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: auto; padding-top: 8px; color: var(--muted); font-size: 12.5px; }
+.dl { padding: 4px 10px; border: 1px solid var(--line); background: var(--surface2); border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12.5px; }
+.dl:hover { border-color: var(--accent); color: var(--accent); }
+.empty { padding: 24px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 8px; }
+
+footer { margin-top: 48px; background: var(--surface); border-top: 1px solid var(--line); }
+.foot { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px; padding-block: 28px 12px; }
+.foot h4 { margin: 0 0 8px; font: 600 12px var(--font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.foot a { display: block; padding: 2px 0; }
+.foot a:hover { color: var(--accent); }
+.legal { color: var(--muted); font-size: 12.5px; padding-block: 12px 28px; border-top: 1px solid var(--line); }
+.legal p { margin: 0 0 6px; max-width: 80ch; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 6px; z-index: 60; max-width: calc(100vw - 32px); box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+
+/* upload, detail, overlays */
+.top-row > .btn { flex: none; }
+.mod-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#sort { padding: 5px 10px; background: var(--surface2); border: 1px solid transparent; border-radius: 4px; }
+.thumb img.pv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb.has-img::after { display: none; }
+.thumb[data-open] { cursor: pointer; }
+.card h3 a:hover { color: var(--accent); }
+a.dl, a.btn { display: inline-block; text-decoration: none; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.overlay { position: fixed; inset: 0; z-index: 50; background: rgb(0 0 0 / .55); display: flex; justify-content: center; align-items: flex-start; overflow-y: auto;
+  padding-block: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; width: min(640px, 100%); margin: auto; padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sheet-head h2, .d-title { font-size: 30px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label { font-size: 13px; font-weight: 600; }
+.field input, .field select, .field textarea { width: 100%; min-width: 0; padding: 8px 10px; background: var(--surface2); border: 1px solid var(--line); border-radius: 4px; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); outline: none; }
+.row2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.help { margin: 0; font-size: 12.5px; color: var(--muted); }
+.err { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--warm); }
+.d-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.ghost { padding: 8px 14px; background: transparent; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; font-weight: 500; }
+.ghost:hover { border-color: var(--accent); }
+.d-count { margin-left: auto; color: var(--muted); font-size: 13px; }
+.d-meta, .d-desc, .d-note { margin: 0; }
+.d-meta { color: var(--muted); font-size: 13.5px; }
+.d-desc { white-space: pre-wrap; overflow-wrap: anywhere; }
+.d-note { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--surface2); color: var(--muted); }
+.status-badge.ok { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+
+/* Transfer UI */
+.transfer-box { background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; }
+.transfer-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
+.transfer-pct { font-family: var(--font-display); font-size: 20px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.progress-track { width: 100%; height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease, background-color 0.25s ease; }
+.progress-fill.done { background: var(--good); }
+.progress-fill.err { background: var(--bad); }
+.progress-fill.indeterminate { width: 45% !important; animation: slideIndet 1.2s infinite ease-in-out; }
+@keyframes slideIndet {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(240%); }
+}
+.transfer-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.step-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 2px; }
+.step-item { font-size: 11.5px; padding: 5px 8px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); text-align: center; font-weight: 500; }
+.step-item.active { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.step-item.done { border-color: var(--good); color: var(--good); }
+
+/* Floating Transfer Dock */
+.transfer-dock { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 55; width: min(360px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 14px; box-shadow: 0 10px 28px rgb(0 0 0 / .24); display: grid; gap: 8px; }
+.transfer-dock.done { border-left-color: var(--good); }
+.transfer-dock.err { border-left-color: var(--bad); }
+.dock-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.dock-title { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock-close { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 13px; padding: 0 4px; }
+.dock-close:hover { color: var(--fg); }
+
+@media (max-width: 860px) {
+  .news-grid .card, .news-grid .card.lead { grid-column: span 6; }
+  .news-grid .card.lead { grid-column: span 12; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .top-row { flex-wrap: wrap; gap: 8px; }
+  .search { order: 3; flex: 1 1 100%; margin-left: 0; }
+  .nav { order: 4; flex: 1 1 100%; margin-left: 0; overflow-x: auto; }
+  .icon-btn { margin-left: auto; }
+  .news-grid .card, .news-grid .card.lead { grid-column: span 12; }
+  .news-grid .card.lead h3 { font-size: 26px; }
+  .sec-head h2 { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <a class="brand" href="#" aria-label="Mod Kota, beranda"><span>MOD<b>KOTA</b></span><small>sejak 2026</small></a>
+      <nav class="nav" aria-label="Menu utama">
+        <a href="#mod">Mod &amp; file</a>
+        <a href="#berita">Berita</a>
+        <a href="#panduan">Panduan</a>
+        <a href="#server">Server</a>
+      </nav>
+      <div class="search"><input id="q" type="search" placeholder="Cari mod, berita, panduan…" aria-label="Cari"></div>
+      <button class="btn" type="button" data-upload>Unggah mod</button>
+      <button class="icon-btn" id="theme" type="button" aria-label="Ganti tema">Tema</button>
+    </div>
+    <div class="games" id="games" role="group" aria-label="Filter game"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="banner">
+    <div>
+      <strong>Peta interaktif kota fiksi sudah dibuka</strong>
+      <p>Tandai pom bensin, toko senjata, dan titik foto. Kontributor aktif mendapat hari Kota Plus gratis.</p>
+    </div>
+    <button class="btn" type="button" data-toast="Fitur peta interaktif sedang dalam pengembangan.">Buka peta</button>
+  </div>
+
+  <section id="berita">
+    <div class="sec-head">
+      <h2>Berita terbaru</h2>
+      <div class="sub-tabs" id="news-tabs" role="group" aria-label="Kategori berita"></div>
+    </div>
+    <div class="news-grid" id="news"></div>
+  </section>
+
+  <section id="panduan">
+    <div class="sec-head"><h2>Panduan</h2><a href="#panduan" data-toast="Menampilkan semua panduan yang tersedia.">Semua panduan</a></div>
+    <div class="guide-row" id="guides"></div>
+  </section>
+
+  <section id="server">
+    <div class="sec-head"><h2>Peringkat server</h2></div>
+    <div class="split">
+      <div class="table-box">
+        <table>
+          <thead><tr><th class="rank">#</th><th>Server</th><th>Platform</th><th class="num">Pemain</th></tr></thead>
+          <tbody id="servers"></tbody>
+        </table>
+      </div>
+      <div>
+        <div class="stats">
+          <div class="stat"><b id="stat-files">12.480</b><span>file di server</span></div>
+          <div class="stat"><b>214 GB</b><span>mod dan file</span></div>
+          <div class="stat"><b id="stat-dls">8.912</b><span>unduhan 24 jam</span></div>
+          <div class="stat"><b>2026</b><span>tahun berdiri</span></div>
+        </div>
+        <div class="plus">
+          <h3>Kota Plus</h3>
+          <ul><li>Tanpa iklan di seluruh situs</li><li>Unduhan tanpa batas kecepatan</li><li>Lencana dan bingkai avatar</li></ul>
+          <button class="btn" type="button" data-toast="Pendaftaran Kota Plus segera hadir.">Coba Kota Plus</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mod">
+    <div class="sec-head">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <h2>Mod dan file baru</h2>
+        <span class="status-badge" id="drive-status">Siap</span>
+      </div>
+      <div class="mod-tools">
+        <div class="sub-tabs" id="mod-tabs" role="group" aria-label="Kategori mod"></div>
+        <select id="sort" aria-label="Urutkan mod"><option value="new">Terbaru</option><option value="pop">Terpopuler</option></select>
+      </div>
+    </div>
+    <div class="mod-grid" id="mods"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><h4>Mod dan file</h4><a href="#mod">Semua file</a><a href="#mod">Eksklusif</a><a href="#mod">Terbaik minggu ini</a><a href="#" data-upload>Unggah file</a></div>
+      <div><h4>Game</h4><a href="#" data-game="GTA 6">GTA 6</a><a href="#" data-game="GTA 5">GTA 5</a><a href="#" data-game="GTA San Andreas">GTA San Andreas</a><a href="#" data-game="GTA Vice City">GTA Vice City</a></div>
+      <div><h4>Berita</h4><a href="#berita">Semua berita</a><a href="#panduan">Panduan</a><a href="#berita">Artikel</a></div>
+      <div><h4>Server</h4><a href="#server">Semua server</a><a href="#server">Tambah server</a></div>
+    </div>
+    <div class="legal">
+      <p>Mod Kota adalah situs komunitas penggemar dan tidak berafiliasi dengan, didukung, atau disetujui oleh Rockstar Games, Take-Two Interactive, atau anak perusahaannya. Nama game dan merek dagang adalah milik pemiliknya masing-masing.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Modal Detail Mod -->
+<div class="overlay" id="detail" hidden role="dialog" aria-modal="true" aria-label="Detail mod">
+  <div class="sheet" id="detail-body"></div>
+</div>
+
+<!-- Modal Unggah Mod -->
+<div class="overlay" id="upload" hidden role="dialog" aria-modal="true" aria-labelledby="u-title">
+  <form class="sheet" id="upload-form" novalidate>
+    <div class="sheet-head"><h2 id="u-title">Unggah mod</h2><button class="ghost" type="button" data-close>Tutup</button></div>
+    <div class="field"><label for="m-title">Judul</label><input id="m-title" maxlength="80" placeholder="Contoh: Mobil sport 2010"></div>
+    <div class="row2">
+      <div class="field"><label for="m-game">Game</label><select id="m-game"></select></div>
+      <div class="field"><label for="m-cat">Kategori</label>
+        <select id="m-cat"><option>Mobil</option><option>Skrip</option><option>Plugin ASI</option><option>Program</option><option>Grafis</option><option>Peta</option><option>Skin</option><option>Bus</option><option>Lainnya</option></select>
+      </div>
+    </div>
+    <div class="field"><label for="m-author">Nama penulis</label><input id="m-author" maxlength="40" placeholder="Nama yang tampil di kartu"></div>
+    <div class="field"><label for="m-desc">Deskripsi</label><textarea id="m-desc" rows="3" maxlength="1500" placeholder="Apa isi mod ini, cara memasang, dan syaratnya"></textarea></div>
+    <div class="field"><label for="m-preview">Gambar pratinjau</label><input id="m-preview" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><span class="help">PNG, JPG, WEBP, atau GIF.</span></div>
+    <div class="field"><label for="m-file">Berkas mod</label><input id="m-file" type="file" accept=".zip,.rar,.7z,.asi,.cs,.lua,.dff,.txd,.img,.png,.jpg,.jpeg,.gif,.webp,.mp4,.webm,.pdf,.txt,.md,.json,.csv,.ttf"><span class="help">ZIP, RAR, 7Z, ASI, CS, LUA, dan lainnya (maks. 25 MB).</span></div>
+    <div class="field"><label for="m-link">Atau tautan unduhan eksternal</label><input id="m-link" type="url" placeholder="https://drive.google.com/..."></div>
+
+    <!-- UI Proses Upload -->
+    <div class="transfer-box" id="up-progress-box" hidden>
+      <div class="transfer-head">
+        <span id="up-stage-label">Menyiapkan berkas…</span>
+        <span class="transfer-pct" id="up-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="up-bar"></div></div>
+      <div class="transfer-meta">
+        <span id="up-bytes">0 KB / 0 KB</span>
+        <span id="up-speed">Kecepatan: —</span>
+      </div>
+      <div class="step-list">
+        <div class="step-item" id="step-1">1. Baca Berkas</div>
+        <div class="step-item" id="step-2">2. Kirim ke Drive</div>
+        <div class="step-item" id="step-3">3. Simpan Katalog</div>
+      </div>
+    </div>
+
+    <p class="err" id="u-msg" role="alert"></p>
+    <div class="d-actions">
+      <button class="btn" id="u-submit" type="submit">Terbitkan mod</button>
+      <button class="ghost" type="button" data-close>Batal</button>
+    </div>
+  </form>
+</div>
+
+<!-- Floating Transfer Dock -->
+<div class="transfer-dock" id="transfer-dock" hidden role="status" aria-live="polite">
+  <div class="dock-top">
+    <div style="min-width:0">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)" id="dock-type">Mengunduh Berkas</div>
+      <div class="dock-title" id="dock-title">Nama Berkas</div>
+    </div>
+    <button class="dock-close" type="button" id="dock-close" aria-label="Tutup panel transfer">✕</button>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="dock-bar"></div></div>
+  <div class="transfer-meta">
+    <span id="dock-status">Menghubungkan…</span>
+    <span id="dock-pct" style="font-weight:600;color:var(--fg)">0%</span>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  // =========================================================================
+  // CUKUP TEMPEL 1 LINK WEB APP (/exec) ANDA DI SINI:
+  var GAS_URL = "";
+  // =========================================================================
+
+  var STORAGE_KEY_DLS = "modkota_dls_v3";
+  var STORAGE_KEY_LOCAL_MODS = "modkota_local_mods_v3";
+
+  var GAMES = [
+    ["Semua", null], ["GTA 6", 195], ["GTA 5", 150], ["GTA San Andreas", 28], ["GTA Vice City", 330],
+    ["GTA 4", 215], ["GTA 3", 255], ["Red Dead Redemption 2", 5]
+  ];
+  var HUE = {}; GAMES.forEach(function (g) { if (g[1] !== null) HUE[g[0]] = g[1]; });
+
+  var NEWS = [
+    { g: "GTA 6", c: "GTA 6", t: "Pembaruan besar GTA 6 memperbaiki crash dan bug misi", d: "Patch terbaru berfokus pada kestabilan, perilaku NPC, dan misi yang macet di tengah jalan.", date: "1 Des 2026", a: "Rama_K", n: 14 },
+    { g: "GTA San Andreas", c: "Mod", t: "Server multipemain San Andreas membuka alfa publik", d: "Mode freeroam terbuka untuk semua pemain PC tanpa undangan, lengkap dengan uji waktu.", date: "1 Des 2026", a: "dinda.mod", n: 6 },
+    { g: "GTA 6", c: "GTA 6", t: "Penggemar mencoba menjalankan GTA 6 di tablet Android", d: "Hasilnya belum mulus, tapi video uji coba ini ramai dibahas di komunitas.", date: "30 Nov 2026", a: "Vlad_G", n: 21 },
+    { g: "GTA 5", c: "GTA 5", t: "Pemain GTA Online mendapat bonus akhir tahun", d: "Hadiah ganda untuk misi tertentu berlaku sampai pergantian tahun.", date: "29 Nov 2026", a: "Bayu77", n: 3 },
+    { g: "Red Dead Redemption 2", c: "Berita situs", t: "Port tidak resmi Red Dead Revolver muncul untuk Android", d: "Proyek penggemar ini sudah bisa dicoba, tetapi belum mendukung semua perangkat.", date: "28 Nov 2026", a: "Vlad_G", n: 9 },
+    { g: "GTA Vice City", c: "Berita situs", t: "Mod HUD modern untuk Vice City versi seluler terbit", d: "Font dan ikon HUD diganti agar lebih tajam di layar beresolusi tinggi.", date: "28 Nov 2026", a: "Sari_M", n: 2 }
+  ];
+  var GUIDES = [
+    { g: "GTA 6", t: "Semua lokasi koleksi di peta", date: "30 Nov 2026" },
+    { g: "GTA 6", t: "Cara memasang save di konsol tanpa jailbreak", date: "29 Nov 2026" },
+    { g: "GTA San Andreas", t: "Cara mengganti model kereta di San Andreas", date: "28 Nov 2026" },
+    { g: "GTA 5", t: "Memasang skrip pertama dengan benar", date: "27 Nov 2026" }
+  ];
+  var SERVERS = [
+    ["Nusa Roleplay", "GTA 5", "Mobile", 12840, true],
+    ["Garuda RP", "GTA 5", "PC", 8120, false],
+    ["Kota Merdeka", "GTA San Andreas", "PC", 5430, false],
+    ["Archipelago Online", "GTA San Andreas", "Mobile", 3977, false],
+    ["Batavia Street", "GTA 5", "PC", 2650, false]
+  ];
+  var DEMO_MODS = [
+    { id: "d1", demo: true, t: "Reaksi NPC terhadap senjata", g: "GTA 5", c: "Skrip", a: "sujal_x", dl: 257, d: "1 Des", desc: "Membuat perilaku NPC lebih realistis saat melihat senjata api." },
+    { id: "d2", demo: true, t: "Terminal SA", g: "GTA San Andreas", c: "Plugin ASI", a: "halano", dl: 27, d: "1 Des", desc: "Konsol perintah cepat untuk pengujian skrip dan kendaraan." },
+    { id: "d3", demo: true, t: "Bus kota PAZ 3205", g: "GTA San Andreas", c: "Bus", a: "vanya_h", dl: 62, d: "1 Des", desc: "Model bus klasik dengan interior detail dan lampu aktif." },
+    { id: "d4", demo: true, t: "Kendaraan HD untuk Vice City", g: "GTA Vice City", c: "Mobil", a: "mroort", dl: 875, d: "1 Des", desc: "Paket tekstur dan model kendaraan resolusi tinggi." },
+    { id: "d5", demo: true, t: "Autopilot untuk SA seluler", g: "GTA San Andreas", c: "Skrip", a: "zyro_z", dl: 51, d: "1 Des", desc: "Skrip CLEO untuk mengemudi otomatis menuju titik tujuan peta." },
+    { id: "d6", demo: true, t: "Paket RP lengkap", g: "GTA 5", c: "Skrip", a: "sandwich93", dl: 708, d: "1 Des", desc: "Kumpulan skrip kebutuhan dasar server roleplay." },
+    { id: "d7", demo: true, t: "Editor peta 2026", g: "GTA San Andreas", c: "Program", a: "seid", dl: 42, d: "1 Des", desc: "Aplikasi ringan untuk menempatkan objek kustom di peta." },
+    { id: "d8", demo: true, t: "Penampil model universal", g: "GTA San Andreas", c: "Program", a: "dmg_b", dl: 747, d: "30 Nov", desc: "Pratinjau file DFF dan TXD secara instan." },
+    { id: "d9", demo: true, t: "Tambalan parameter GTA 3", g: "GTA 3", c: "Skrip", a: "rvcd", dl: 1200, d: "1 Des", desc: "Perbaikan fisika kendaraan dan kestabilan frame rate." },
+    { id: "d10", demo: true, t: "Kamera kendaraan gaya GTA 4", g: "GTA 4", c: "Skrip", a: "hmns_tl", dl: 14, d: "30 Nov", desc: "Sudut pandang kamera dinamis saat berbelok tajam." },
+    { id: "d11", demo: true, t: "Mercedes SLR 722 Edition", g: "GTA San Andreas", c: "Mobil", a: "dimon_gta", dl: 24, d: "1 Des", desc: "Mobil sport dengan refleksi bodi realistis." },
+    { id: "d12", demo: true, t: "Truk Sitrak C7H 2024", g: "GTA 5", c: "Mobil", a: "super_p", dl: 23, d: "30 Nov", desc: "Truk kargo berat lengkap dengan suara mesin khusus." },
+    { id: "d13", demo: true, t: "Pencahayaan sinematik", g: "Red Dead Redemption 2", c: "Grafis", a: "wulan_k", dl: 331, d: "29 Nov", desc: "Preset warna dan bayangan alami untuk cuaca cerah maupun kabut." },
+    { id: "d14", demo: true, t: "Peta Leonida versi ringan", g: "GTA 6", c: "Program", a: "tio_dev", dl: 96, d: "29 Nov", desc: "Penampil peta offline dengan penanda lokasi rahasia." }
+  ];
+
+  var state = { game: "Semua", q: "", newsCat: "Semua", modCat: "Semua", sort: "new" };
+  var cloudMods = [];
+  var localMods = [];
+  var dlCounts = {};
+  var cur = null;
+  var delArm = null;
+  var activeUploadXhr = null;
+  var dockTimer = null;
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function hue(g) { return HUE[g] != null ? HUE[g] : 200; }
+  function fmt(n) { return Number(n || 0).toLocaleString("id-ID"); }
+  function fmtDate(ts) { return ts ? new Date(ts).toLocaleDateString("id-ID", { day: "numeric", month: "short" }) : "Baru"; }
+  function fmtBytes(b) {
+    if (!b || b <= 0) return "0 KB";
+    if (b >= 1048576) return (b / 1048576).toFixed(2).replace(".", ",") + " MB";
+    return Math.max(1, Math.round(b / 1024)) + " KB";
+  }
+
+  function loadLocalData() {
+    try {
+      dlCounts = JSON.parse(localStorage.getItem(STORAGE_KEY_DLS) || "{}") || {};
+      localMods = JSON.parse(localStorage.getItem(STORAGE_KEY_LOCAL_MODS) || "[]") || [];
+    } catch (e) {
+      dlCounts = {};
+      localMods = [];
+    }
+  }
+
+  function saveLocalData() {
+    try {
+      localStorage.setItem(STORAGE_KEY_DLS, JSON.stringify(dlCounts));
+      localStorage.setItem(STORAGE_KEY_LOCAL_MODS, JSON.stringify(localMods));
+    } catch (e) {}
+  }
+
+  function fetchCloudMods() {
+    var url = (GAS_URL || "").trim();
+    var badge = $("drive-status");
+    if (!url) {
+      badge.textContent = "Google Drive Siap";
+      badge.className = "status-badge";
+      cloudMods = [];
+      renderMods();
+      return;
+    }
+    badge.textContent = "Memuat…";
+    fetch(url)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (Array.isArray(data)) {
+          cloudMods = data.map(function (item) {
+            return Object.assign({}, item, {
+              cloud: true,
+              d: fmtDate(item.ts),
+              dl: Number(item.dl || 0)
+            });
+          }).sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+          badge.textContent = "Online (" + cloudMods.length + " mod)";
+          badge.className = "status-badge ok";
+          renderMods();
+        }
+      })
+      .catch(function () {
+        badge.textContent = "Offline";
+        badge.className = "status-badge";
+      });
+  }
+
+  function match(o) {
+    var okG = state.game === "Semua" || o.g === state.game;
+    var hay = (o.t + " " + (o.d || "") + " " + (o.a || "") + " " + (o.c || "") + " " + (o.desc || "")).toLowerCase();
+    return okG && (!state.q || hay.indexOf(state.q) !== -1);
+  }
+  function uniq(list, key) { var r = ["Semua"]; list.forEach(function (x) { if (x[key] && r.indexOf(x[key]) === -1) r.push(x[key]); }); return r; }
+
+  function tabs(el, items, curVal, onPick) {
+    el.innerHTML = items.map(function (i) { return '<button type="button" aria-pressed="' + (i === curVal) + '" data-v="' + esc(i) + '">' + esc(i) + "</button>"; }).join("");
+    el.onclick = function (e) { var b = e.target.closest("button"); if (b) onPick(b.dataset.v); };
+  }
+
+  function renderGames() {
+    $("games").innerHTML = GAMES.map(function (g) { return '<button class="chip" type="button" aria-pressed="' + (g[0] === state.game) + '" data-v="' + esc(g[0]) + '">' + esc(g[0]) + "</button>"; }).join("");
+  }
+
+  function renderNews() {
+    tabs($("news-tabs"), uniq(NEWS, "c"), state.newsCat, function (v) { state.newsCat = v; renderNews(); });
+    var list = NEWS.filter(function (n) { return match(n) && (state.newsCat === "Semua" || n.c === state.newsCat); });
+    $("news").innerHTML = list.length ? list.map(function (n, i) {
+      return '<article class="card' + (i === 0 ? " lead" : "") + '"><div class="thumb" style="--h:' + hue(n.g) + '"><span class="tag">' + esc(n.g) + '</span></div><div class="body"><h3>' + esc(n.t) + "</h3><p>" + esc(n.d) + '</p><div class="meta"><span>' + esc(n.date) + "</span><span>" + esc(n.a) + "</span><span>" + n.n + " komentar</span></div></div></article>";
+    }).join("") : '<div class="empty" style="grid-column:1/-1">Tidak ada berita yang cocok.</div>';
+  }
+
+  function renderGuides() {
+    var list = GUIDES.filter(match);
+    $("guides").innerHTML = list.length ? list.map(function (n) {
+      return '<article class="card guide"><div class="thumb" style="--h:' + hue(n.g) + '"><span class="tag">' + esc(n.g) + '</span></div><div class="body"><h3>' + esc(n.t) + '</h3><div class="meta"><span>Panduan</span><span>' + esc(n.date) + "</span></div></div></article>";
+    }).join("") : '<div class="empty" style="grid-column:1/-1">Belum ada panduan untuk pilihan ini.</div>';
+  }
+
+  function renderServers() {
+    $("servers").innerHTML = SERVERS.map(function (s, i) {
+      return '<tr><td class="rank">' + (i + 1) + "</td><td>" + esc(s[0]) + (s[4] ? ' <span class="pill ad">Iklan</span>' : "") + '</td><td><span class="pill">' + esc(s[1]) + " · " + esc(s[2]) + '</span></td><td class="num online">' + fmt(s[3]) + "</td></tr>";
+    }).join("");
+  }
+
+  function allMods() {
+    var arr = cloudMods.concat(localMods).concat(DEMO_MODS);
+    arr.forEach(function (m) {
+      m.total = (m.dl || 0) + (dlCounts[m.id] || 0);
+      if (!m.d && m.ts) m.d = fmtDate(m.ts);
+    });
+    return arr;
+  }
+
+  function dlControl(m, cls) {
+    return '<button class="' + cls + '" type="button" data-dl="' + esc(m.id) + '">Unduh</button>';
+  }
+
+  function thumbInner(m) {
+    var imgSrc = m.previewUrl || m.previewData || "";
+    return (imgSrc ? '<img class="pv" src="' + esc(imgSrc) + '" alt="" loading="lazy">' : "") + '<span class="tag">' + esc(m.g) + "</span>";
+  }
+
+  function modCard(m) {
+    var hasImg = !!(m.previewUrl || m.previewData);
+    var badge = m.cloud ? '<span class="pill cloud">Drive</span>' : (m.demo ? '<span class="pill">Contoh</span>' : '<span class="pill">Lokal</span>');
+    return '<article class="card mod"><div class="thumb' + (hasImg ? " has-img" : "") + '" style="--h:' + hue(m.g) + '" data-open="' + esc(m.id) + '">' + thumbInner(m) +
+      '</div><div class="body"><span class="cat">' + esc(m.c) + '</span><h3><a href="#" data-open="' + esc(m.id) + '">' + esc(m.t) + '</a></h3><div class="meta"><span>' + esc(m.a) + "</span><span>" + esc(m.d || "Baru") + "</span>" +
+      badge + '</div><div class="mod-foot"><span>' + fmt(m.total) + " unduhan</span>" + dlControl(m, "dl") + "</div></div></article>";
+  }
+
+  function renderMods() {
+    var all = allMods();
+    var cats = uniq(all, "c");
+    if (cats.indexOf(state.modCat) === -1) state.modCat = "Semua";
+    tabs($("mod-tabs"), cats, state.modCat, function (v) { state.modCat = v; renderMods(); });
+    var list = all.filter(function (m) { return match(m) && (state.modCat === "Semua" || m.c === state.modCat); });
+    if (state.sort === "pop") list.sort(function (a, b) { return b.total - a.total; });
+    $("mods").innerHTML = list.length ? list.map(modCard).join("") : '<div class="empty" style="grid-column:1/-1">Tidak ada mod yang cocok dengan filter ini.</div>';
+    $("stat-files").textContent = fmt(12480 + cloudMods.length + localMods.length);
+  }
+
+  function renderAll() { renderGames(); renderNews(); renderGuides(); renderMods(); }
+
+  var tt;
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 3200); }
+
+  /* ---- UI Progress Dock & Upload Stepper ---- */
+  function showDock(typeLabel, title) {
+    clearTimeout(dockTimer);
+    var dock = $("transfer-dock");
+    dock.className = "transfer-dock";
+    $("dock-type").textContent = typeLabel;
+    $("dock-title").textContent = title;
+    $("dock-bar").className = "progress-fill";
+    $("dock-bar").style.width = "0%";
+    $("dock-pct").textContent = "0%";
+    $("dock-status").textContent = "Menghubungkan…";
+    dock.hidden = false;
+  }
+
+  function updateDock(pct, statusText, mode) {
+    var dock = $("transfer-dock");
+    var bar = $("dock-bar");
+    if (mode === "indeterminate") {
+      bar.className = "progress-fill indeterminate";
+      $("dock-pct").textContent = "Proses…";
+    } else {
+      bar.className = "progress-fill" + (mode === "done" ? " done" : (mode === "err" ? " err" : ""));
+      bar.style.width = Math.min(100, Math.max(0, pct)) + "%";
+      $("dock-pct").textContent = Math.round(pct) + "%";
+    }
+    if (statusText) $("dock-status").textContent = statusText;
+    if (mode === "done" || mode === "err") {
+      dock.className = "transfer-dock " + mode;
+      dockTimer = setTimeout(function () { dock.hidden = true; }, 4500);
+    }
+  }
+
+  $("dock-close").addEventListener("click", function () {
+    $("transfer-dock").hidden = true;
+  });
+
+  function setUploadStep(stepNum, label, pct, bytesText, speedText, stateMode) {
+    var box = $("up-progress-box");
+    box.hidden = false;
+    $("up-stage-label").textContent = label;
+    var bar = $("up-bar");
+    bar.className = "progress-fill" + (stateMode ? " " + stateMode : "");
+    if (stateMode === "indeterminate") {
+      $("up-pct").textContent = "Menyimpan…";
+    } else {
+      bar.style.width = Math.min(100, Math.max(0, pct)) + "%";
+      $("up-pct").textContent = Math.round(pct) + "%";
+    }
+    if (bytesText) $("up-bytes").textContent = bytesText;
+    if (speedText) $("up-speed").textContent = speedText;
+
+    [1, 2, 3].forEach(function (n) {
+      var el = $("step-" + n);
+      el.className = "step-item" + (n < stepNum ? " done" : (n === stepNum ? " active" : ""));
+    });
+  }
+
+  function resetUploadProgressUI() {
+    $("up-progress-box").hidden = true;
+    $("up-bar").style.width = "0%";
+    $("up-bar").className = "progress-fill";
+    [1, 2, 3].forEach(function (n) { $("step-" + n).className = "step-item"; });
+  }
+
+  function findMod(id) { return allMods().filter(function (m) { return m.id === id; })[0]; }
+  function show(id) { closeOverlays(); $(id).hidden = false; document.body.style.overflow = "hidden"; }
+  function closeOverlays() {
+    if (activeUploadXhr) {
+      activeUploadXhr.abort();
+      activeUploadXhr = null;
+      toast("Unggahan dibatalkan.");
+    }
+    $("detail").hidden = true;
+    $("upload").hidden = true;
+    document.body.style.overflow = "";
+    cur = null;
+    delArm = null;
+    resetUploadProgressUI();
+  }
+
+  function openUpload() {
+    $("u-msg").textContent = "";
+    resetUploadProgressUI();
+    var sel = $("m-game");
+    if (!sel.options.length) GAMES.forEach(function (g) { if (g[1] !== null) sel.add(new Option(g[0], g[0])); });
+    show("upload");
+    $("m-title").focus();
+  }
+
+  function openDetail(id) {
+    var m = findMod(id); if (!m) return;
+    cur = id; delArm = null;
+    var hasImg = !!(m.previewUrl || m.previewData);
+    var host = ""; try { host = m.link ? new URL(m.link).hostname : ""; } catch (e) {}
+    var parts = [m.g, m.c, "oleh " + m.a, m.d];
+    var canDel = !m.demo && !m.cloud;
+    $("detail-body").innerHTML =
+      '<div class="thumb' + (hasImg ? " has-img" : "") + '" style="--h:' + hue(m.g) + '">' + thumbInner(m) + "</div>" +
+      '<h2 class="d-title">' + esc(m.t) + "</h2>" +
+      '<p class="d-meta">' + parts.filter(Boolean).map(esc).join(" · ") + "</p>" +
+      '<p class="d-desc">' + esc(m.desc || "Tidak ada deskripsi.") + "</p>" +
+      (host ? '<p class="d-note">Berkas dihosting di ' + esc(host) + ".</p>" : "") +
+      '<div class="d-actions">' + dlControl(m, "btn") +
+      (canDel ? '<button class="ghost" type="button" data-del="' + esc(m.id) + '">Hapus</button>' : "") +
+      '<button class="ghost" type="button" data-close>Tutup</button><span class="d-count">' + fmt(m.total) + " unduhan</span></div>";
+    show("detail");
+  }
+
+  function recordDl(id) {
+    dlCounts[id] = (dlCounts[id] || 0) + 1;
+    saveLocalData();
+    renderMods();
+    var m = findMod(id);
+    if (cur === id && !$("detail").hidden) {
+      var el = document.querySelector("#detail-body .d-count");
+      if (m && el) el.textContent = fmt(m.total) + " unduhan";
+    }
+    var gasUrl = (GAS_URL || "").trim();
+    if (gasUrl && m && m.cloud) {
+      fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "increment_dl", id: id })
+      }).catch(function () {});
+    }
+  }
+
+  function doDownload(id) {
+    var m = findMod(id); if (!m) return;
+    showDock("Mengunduh Mod", m.t);
+
+    if (m.link && /^https?:\/\//.test(m.link)) {
+      updateDock(35, "Menyiapkan tautan unduhan…");
+      setTimeout(function () {
+        updateDock(75, "Memulai unduhan di browser…");
+        var a = document.createElement("a");
+        a.href = m.link;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        recordDl(id);
+        setTimeout(function () {
+          updateDock(100, "Unduhan dimulai! Periksa bilah unduhan browser.", "done");
+        }, 450);
+      }, 400);
+      return;
+    }
+
+    var pct = 0;
+    var timer = setInterval(function () {
+      pct += 25;
+      if (pct < 100) {
+        updateDock(pct, "Mengemas berkas (" + pct + "%)…");
+      } else {
+        clearInterval(timer);
+        var content = "Berkas contoh dari Mod Kota.\nJudul: " + m.t + "\nGame: " + m.g + "\nPenulis: " + m.a + "\n";
+        var blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (m.t.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "mod-kota") + ".txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        recordDl(id);
+        updateDock(100, "Selesai diunduh (" + fmtBytes(blob.size) + ")", "done");
+      }
+    }, 140);
+  }
+
+  function fileToBase64WithProgress(file, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onprogress = function (e) {
+        if (e.lengthComputable && onProgress) onProgress(e.loaded, e.total);
+      };
+      reader.onload = function () { resolve(reader.result); };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function postWithProgress(url, bodyStr, onUploadProgress, onServerProcessing) {
+    return new Promise(function (resolve, reject) {
+      var xhr = new XMLHttpRequest();
+      activeUploadXhr = xhr;
+      var startTime = Date.now();
+
+      xhr.open("POST", url, true);
+      xhr.setRequestHeader("Content-Type", "text/plain;charset=utf-8");
+
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable) {
+          var elapsed = Math.max(0.1, (Date.now() - startTime) / 1000);
+          var speedBps = e.loaded / elapsed;
+          onUploadProgress(e.loaded, e.total, speedBps);
+          if (e.loaded >= e.total && onServerProcessing) {
+            onServerProcessing();
+          }
+        }
+      };
+
+      xhr.onload = function () {
+        activeUploadXhr = null;
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            resolve(JSON.parse(xhr.responseText));
+          } catch (err) {
+            reject(new Error("Respons server tidak valid."));
+          }
+        } else {
+          reject(new Error("Server mengembalikan status " + xhr.status));
+        }
+      };
+
+      xhr.onerror = function () {
+        activeUploadXhr = null;
+        reject(new Error("Koneksi terputus saat mengunggah."));
+      };
+
+      xhr.onabort = function () {
+        activeUploadXhr = null;
+        reject(new Error("Unggahan dibatalkan."));
+      };
+
+      xhr.send(bodyStr);
+    });
+  }
+
+  $("upload-form").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var msgEl = $("u-msg");
+    msgEl.textContent = "";
+    var title = $("m-title").value.trim();
+    var desc = $("m-desc").value.trim();
+    var author = $("m-author").value.trim() || "Kontributor";
+    var game = $("m-game").value;
+    var cat = $("m-cat").value;
+    var link = $("m-link").value.trim();
+    var f = $("m-file").files[0];
+    var p = $("m-preview").files[0];
+
+    if (title.length < 3) { msgEl.textContent = "Judul minimal 3 karakter."; return; }
+    if (!f && !link) { msgEl.textContent = "Pilih berkas mod atau isi tautan unduhan."; return; }
+    if (link && !/^https?:\/\/\S+$/.test(link)) { msgEl.textContent = "Tautan harus diawali http:// atau https://."; return; }
+    if (f && f.size > 25 * 1024 * 1024) { msgEl.textContent = "Ukuran file maksimal 25 MB."; return; }
+    if (p && p.size > 8 * 1024 * 1024) { msgEl.textContent = "Ukuran gambar pratinjau maksimal 8 MB."; return; }
+
+    var gasUrl = (GAS_URL || "").trim();
+    var btn = $("u-submit");
+    btn.disabled = true;
+
+    try {
+      var totalRawSize = (f ? f.size : 0) + (p ? p.size : 0);
+      setUploadStep(1, "Membaca berkas lokal…", 5, "0 KB / " + fmtBytes(totalRawSize), "Memproses…");
+
+      var pBase64 = p ? await fileToBase64WithProgress(p, function (loaded, total) {
+        var pct = 5 + (loaded / total) * 10;
+        setUploadStep(1, "Membaca gambar pratinjau…", pct, fmtBytes(loaded) + " / " + fmtBytes(total), "Membaca…");
+      }) : "";
+
+      var fBase64 = f ? await fileToBase64WithProgress(f, function (loaded, total) {
+        var pct = 15 + (loaded / total) * 15;
+        setUploadStep(1, "Membaca berkas mod…", pct, fmtBytes(loaded) + " / " + fmtBytes(total), "Membaca…");
+      }) : "";
+
+      if (gasUrl) {
+        btn.textContent = "Mengunggah…";
+        var payload = {
+          title: title,
+          game: game,
+          category: cat,
+          author: author,
+          desc: desc,
+          link: link,
+          previewName: p ? p.name : "",
+          previewType: p ? (p.type || "image/png") : "",
+          previewBase64: pBase64,
+          fileName: f ? f.name : "",
+          fileType: f ? (f.type || "application/octet-stream") : "",
+          fileBase64: fBase64
+        };
+
+        var bodyStr = JSON.stringify(payload);
+        setUploadStep(2, "Mengirim data ke Google Drive…", 30, "0 KB / " + fmtBytes(bodyStr.length), "Menghubungkan…");
+
+        var result = await postWithProgress(
+          gasUrl,
+          bodyStr,
+          function (loaded, total, speedBps) {
+            var pct = 30 + (loaded / total) * 55;
+            setUploadStep(
+              2,
+              "Mengunggah ke Google Drive…",
+              pct,
+              fmtBytes(loaded) + " / " + fmtBytes(total),
+              "Kecepatan: " + fmtBytes(speedBps) + "/dtk"
+            );
+          },
+          function () {
+            setUploadStep(
+              3,
+              "Menyimpan ke folder Drive & katalog…",
+              90,
+              fmtBytes(bodyStr.length) + " terkirim",
+              "Menunggu konfirmasi Drive…",
+              "indeterminate"
+            );
+          }
+        );
+
+        if (result.status !== "ok") {
+          throw new Error(result.message || "Gagal menyimpan ke Google Drive.");
+        }
+
+        setUploadStep(3, "Selesai! Tersimpan di Google Drive", 100, "100% Terverifikasi", "Berhasil", "done");
+        setTimeout(function () {
+          $("upload-form").reset();
+          closeOverlays();
+          toast("Berhasil! Mod sudah terbit.");
+          fetchCloudMods();
+        }, 700);
+      } else {
+        setUploadStep(2, "Menyimpan ke browser…", 70, fmtBytes(totalRawSize), "Lokal");
+        var newMod = {
+          id: "loc_" + Date.now(),
+          t: title,
+          g: game,
+          c: cat,
+          a: author,
+          desc: desc,
+          link: link,
+          previewData: pBase64,
+          ts: Date.now(),
+          d: fmtDate(Date.now()),
+          dl: 0
+        };
+        localMods.unshift(newMod);
+        saveLocalData();
+        setUploadStep(3, "Selesai!", 100, "100% Selesai", "Lokal", "done");
+        setTimeout(function () {
+          $("upload-form").reset();
+          closeOverlays();
+          renderMods();
+          toast("Mod berhasil disimpan.");
+        }, 600);
+      }
+    } catch (err) {
+      if (err && err.message !== "Unggahan dibatalkan.") {
+        setUploadStep(2, "Unggahan gagal", 100, "Terhenti", "Gagal", "err");
+        msgEl.textContent = "Terjadi kesalahan: " + (err.message || "Gagal mengunggah.");
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Terbitkan mod";
+    }
+  });
+
+  document.addEventListener("click", function (e) {
+    if (e.target.classList && e.target.classList.contains("overlay")) { closeOverlays(); return; }
+    var chip = e.target.closest("#games .chip");
+    if (chip) { state.game = chip.dataset.v; state.newsCat = "Semua"; state.modCat = "Semua"; renderAll(); return; }
+    var g = e.target.closest("[data-game]");
+    if (g) { e.preventDefault(); state.game = g.dataset.game; renderAll(); $("mod").scrollIntoView({ behavior: "smooth" }); return; }
+    var t = e.target.closest("[data-toast]");
+    if (t) { e.preventDefault(); toast(t.dataset.toast); return; }
+    var u = e.target.closest("[data-upload]");
+    if (u) { e.preventDefault(); openUpload(); return; }
+    var o = e.target.closest("[data-open]");
+    if (o) { e.preventDefault(); openDetail(o.dataset.open); return; }
+    var dl = e.target.closest("[data-dl]");
+    if (dl) { doDownload(dl.dataset.dl); return; }
+    var del = e.target.closest("[data-del]");
+    if (del) {
+      var id = del.dataset.del;
+      if (delArm !== id) { delArm = id; del.textContent = "Yakin hapus?"; }
+      else {
+        localMods = localMods.filter(function (x) { return x.id !== id; });
+        saveLocalData();
+        closeOverlays();
+        renderMods();
+        toast("Mod dihapus.");
+      }
+      return;
+    }
+    if (e.target.closest("[data-close]")) closeOverlays();
+  });
+
+  $("q").addEventListener("input", function (e) { state.q = e.target.value.trim().toLowerCase(); renderNews(); renderGuides(); renderMods(); });
+  $("sort").addEventListener("change", function (e) { state.sort = e.target.value; renderMods(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeOverlays(); });
+  document.addEventListener("error", function (e) {
+    var t = e.target;
+    if (t && t.tagName === "IMG" && t.classList.contains("pv")) { var th = t.parentNode; t.remove(); if (th) th.classList.remove("has-img"); }
+  }, true);
+
+  var root = document.documentElement;
+  $("theme").addEventListener("click", function () {
+    var dark = root.getAttribute("data-theme") === "dark" || (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+  });
+
+  loadLocalData();
+  renderServers();
+  renderAll();
+  fetchCloudMods();
+})();
+</script>
+</body>
+</html>
